@@ -1,0 +1,79 @@
+{
+  "content_version": "room1-mvp-1",
+  "room_id": "room_01",
+  "name": "The Awakening Chamber",
+  "objective": "Find a way to open the security door.",
+  "objective_complete": "The security door is unlocked. Room 1 is complete.",
+  "scene_asset_id": "scene.room_01",
+  "objects": {
+    "r1_camera": {
+      "label": "Surveillance Camera",
+      "alt_text": "Ceiling surveillance camera",
+      "asset_id": "object.r1_camera",
+      "actions": ["inspect"],
+      "inspect_text": "A surveillance camera faces the room."
+    },
+    "r1_drawer": {
+      "label": "Research Desk Drawer",
+      "alt_text": "Research desk drawer",
+      "asset_id": "object.r1_drawer",
+      "actions": ["inspect", "collect"],
+      "inspect_text": "The desk drawer contains a security card and a handover memo.",
+      "collect_text": "You found a security card and a handover memo.",
+      "repeat_text": "You have already collected the drawer contents.",
+      "item_ids": ["security_card", "memo_orion"],
+      "journal_entry_id": "memo_orion"
+    },
+    "r1_shift_board": {
+      "label": "Shift Log Board",
+      "alt_text": "Board containing four shift log rows",
+      "asset_id": "object.r1_shift_board",
+      "actions": ["inspect"],
+      "inspect_text": "Shift logs: Lockdown 2; Evacuation 9; Arrival 4; Calibration 7."
+    },
+    "r1_terminal": {
+      "label": "Security Terminal",
+      "alt_text": "Security terminal for a four-digit PIN",
+      "asset_id": "object.r1_terminal",
+      "actions": ["use"],
+      "required_item_id": "security_card",
+      "use_text": "Enter the four-digit access PIN. Use the handover memo and shift log."
+    },
+    "r1_door": {
+      "label": "Security Door",
+      "alt_text": "Door leading out of Room 1",
+      "asset_id": "object.r1_door",
+      "actions": ["move"],
+      "target_room_id": "room_02"
+    }
+  },
+  "items": {
+    "security_card": {"label": "Security Card", "description": "A researcher credential.", "asset_id": "item.security_card"},
+    "memo_orion": {"label": "Security Handover Memo", "description": "A handover document.", "asset_id": "item.memo_orion"}
+  },
+  "journal_entries": {
+    "memo_orion": {
+      "title": "Security Handover Memo",
+      "text": "Security handover: access entries must follow the facility's chronological process: Arrival → Calibration → Lockdown → Evacuation. Emergency protocol keyword: ORION. Keep this memo for the central console."
+    }
+  },
+  "puzzle": {
+    "id": "r1",
+    "answer": "4729",
+    "input_kind": "four_digit_pin",
+    "prompt": "Enter the four-digit access PIN. Use the handover memo and shift log.",
+    "success_text": "Security override accepted. Door unlocked.",
+    "failure_text": "Access denied. Verify the order of the shift logs.",
+    "already_solved_text": "The security door is already unlocked."
+  },
+  "hints": [
+    "The handover memo tells you what kind of order matters.",
+    "Match the four stages in the memo to the digits on the board.",
+    "Read the stages as Arrival, Calibration, Lockdown, Evacuation; enter their digits in that order."
+  ],
+  "mock_chat": {
+    "default": "Doctor Victor response placeholder. Explore the room and inspect its objects.",
+    "card_found": "Doctor Victor response placeholder. Your inventory now includes a security card and a memo.",
+    "door_unlocked": "Doctor Victor response placeholder. The security door is unlocked."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "manifest_version": "room1-mvp-1",
+  "assets": {
+    "scene.room_01": {"kind": "image", "path": null, "placeholder_label": "The Awakening Chamber", "alt_text": "Room 1 interactive scene"},
+    "object.r1_camera": {"kind": "image", "path": null, "placeholder_label": "Surveillance Camera", "alt_text": "Ceiling surveillance camera"},
+    "object.r1_drawer": {"kind": "image", "path": null, "placeholder_label": "Research Desk Drawer", "alt_text": "Research desk drawer"},
+    "object.r1_shift_board": {"kind": "image", "path": null, "placeholder_label": "Shift Log Board", "alt_text": "Board containing four shift log rows"},
+    "object.r1_terminal": {"kind": "image", "path": null, "placeholder_label": "Security Terminal", "alt_text": "Security terminal for a four-digit PIN"},
+    "object.r1_door": {"kind": "image", "path": null, "placeholder_label": "Security Door", "alt_text": "Door leading out of Room 1"},
+    "item.security_card": {"kind": "image", "path": null, "placeholder_label": "Security Card", "alt_text": "Security card"},
+    "item.memo_orion": {"kind": "image", "path": null, "placeholder_label": "Security Handover Memo", "alt_text": "Handover memo"}
+  }
+}
