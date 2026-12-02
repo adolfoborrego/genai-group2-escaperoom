@@ -2,6 +2,8 @@
 
 Status: proposed v1 contract for parallel React, FastAPI, and AI work. Implement these shapes in FastAPI/OpenAPI only after team review. The routes follow the [GDD](game-design.md); the public projection and response details below narrow its abbreviated examples. Canonical and content schemas live in [game-state-schema](game-state-schema.md), ownership in [module-boundaries](module-boundaries.md).
 
+Three-room update (D09, team review pending): [three-room-contract](three-room-contract.md) takes precedence where it differs; it changes `Scene`, `PublicState.ending`, `InteractionView`, `journal_entries`, `character_lines`, `scene` in mutation responses, `/ending` and error codes.
+
 ## Common rules and DTOs
 
 - Base path: `/api/game`. JSON request/response bodies; opaque UUID `game_id` in the path. No client-supplied progress flags, inventory arrays, door state, or hint level.

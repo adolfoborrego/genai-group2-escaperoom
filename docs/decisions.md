@@ -37,6 +37,22 @@ This log records the updated project direction. The existing `docs/game-design.m
 | P04 | Use versioned content files for rooms, hints, narrative, character config, and prompts | Content milestone; settle file format and approval owner without adding a CMS |
 | P05 | Keep room rules deterministic and validate AI output as text only | Engine and AI milestones; define accepted output shape and fallback copy |
 
+## Rooms 2–3 implementation decisions (team review pending)
+
+Working choices for the current implementation. None is team approved yet.
+
+| ID | Decision | Reason / consequence |
+|---|---|---|
+| D09 | `docs/three-room-contract.md` is the working contract for the three rooms and takes precedence over conflicting shapes in the earlier proposals (P02, P04) | Adds scene name/map/status, `scene` in mutation responses, `journal_entries`, `character_lines` and the `ending` object; GDD solutions, gates and endings are unchanged |
+| D10 | Map travel is allowed to any room whose entry gate is open, from any room; moving to the current room is a no-op | Implements the GDD 2.3 anti-lock rule; the fuse stays recoverable from Room 3 |
+| D11 | The Room 3 terminal does not require each clue to have been discovered | GDD 6.3 does not gate on discovery; it is never inferred from `puzzles.r3` |
+| D12 | A completed game rejects chat and hints (`409 GAME_COMPLETED`) and accepts only reset, which keeps the game ID and clears AI memory; a chat in flight during a reset is discarded (`409 SESSION_RESET`) | Ending text is fixed versioned content; AI-phrased ending narration is deferred |
+| D13 | Only the hint endpoint advances a hint tier (P03 for v1); the model sees only the current room's approved tier | Chat may repeat an approved hint, never raise its level |
+| D14 | Doctor Victor's context contains only satisfied `knowledge` facts of visited rooms; validator data lives in a separate backend-only policy never sent to a provider | Keeps answers, undiscovered keywords and unapproved hints out of AI context (D06) |
+| D15 | `doc_maintenance_log`, `doc_isolation_notice` and `doc_lazarus_fragment` are included as draft, optional lore that is not in the GDD (source: narrative bible v0.1, under review) | They gate nothing, carry no puzzle keyword, say nothing about Doctor Victor and are not AI knowledge; removable without rule changes. `doc_welcome_card` and `doc_researcher_note` are excluded because they name the superseded character |
+| D16 | Legacy UI labels, the relay warning and ending copy use neutral draft text (shutdown label `Shut down the core`); the proposed trust system is not implemented | Doctor Victor's role in the endings is undecided; ending IDs and the fuse gate are unchanged |
+| D17 | Deliberately deferred GDD items: mute control (3); character line on camera inspection (4.2) and on puzzle failure (7.3); core display climax chat (6.2); chat rate limit (7.7); progress after a page reload (FR-15). By design, ordinary chat messages containing hint words (pin, code, answer) get the hint-control text | No audio exists yet; no line copy is approved, and content can add `event_lines` without code; the normal chat serves the core display for now; FR-15 is COULD, so a reload starts a new game; hint-word replies keep answers behind the hint control |
+
 ## Missing requirements and questions for the team
 
 1. Assign real students to P1–P10, academic dates, integration checkpoints, and review ownership.

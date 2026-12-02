@@ -1,4 +1,4 @@
-"""Canonical server-side game state for the Room 1 MVP."""
+"""Canonical server-side game state for one game session."""
 
 from dataclasses import dataclass, field
 from typing import Literal

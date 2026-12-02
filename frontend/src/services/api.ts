@@ -1,4 +1,19 @@
-import type { ChatResponse, GameView, HintResponse, HotspotAction, InteractResponse, PuzzleId, PuzzleResponse, RoomId } from '../types/game'
+import type {
+  AssetManifest,
+  ChatResponse,
+  EndingChoiceId,
+  EndingResponse,
+  GameView,
+  GameViewResponse,
+  HintResponse,
+  InteractAction,
+  InteractResponse,
+  MoveResponse,
+  PuzzleId,
+  PuzzleResponse,
+  RoomId,
+  StartResponse,
+} from '../types/game'
 
 const base = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 
@@ -35,26 +50,28 @@ async function request<T>(path: string, method: 'GET' | 'POST', body?: object): 
 const gamePath = (gameId: string) => `/api/game/${encodeURIComponent(gameId)}`
 
 export const gameApi = {
-  start: () => request<GameView & { game_id: string }>('/api/game/start', 'POST', {}),
+  start: () => request<StartResponse>('/api/game/start', 'POST', {}),
   state: (gameId: string) => request<GameView>(`${gamePath(gameId)}/state`, 'GET'),
-  interact: (gameId: string, objectId: string, action: Exclude<HotspotAction, 'move'>) =>
+  interact: (gameId: string, objectId: string, action: InteractAction) =>
     request<InteractResponse>(`${gamePath(gameId)}/interact`, 'POST', { object_id: objectId, action }),
   puzzle: (gameId: string, puzzleId: PuzzleId, answer: string) =>
     request<PuzzleResponse>(`${gamePath(gameId)}/puzzle/submit`, 'POST', { puzzle_id: puzzleId, answer }),
   move: (gameId: string, roomId: RoomId) =>
-    request<GameView>(`${gamePath(gameId)}/move`, 'POST', { room_id: roomId }),
+    request<MoveResponse>(`${gamePath(gameId)}/move`, 'POST', { room_id: roomId }),
   chat: (gameId: string, message: string) =>
     request<ChatResponse>(`${gamePath(gameId)}/chat`, 'POST', { message }),
   hint: (gameId: string, roomId: RoomId) =>
     request<HintResponse>(`${gamePath(gameId)}/hint`, 'POST', { room_id: roomId }),
-  reset: (gameId: string) => request<GameView>(`${gamePath(gameId)}/reset`, 'POST', {}),
+  ending: (gameId: string, choice: EndingChoiceId) =>
+    request<EndingResponse>(`${gamePath(gameId)}/ending`, 'POST', { choice }),
+  reset: (gameId: string) => request<GameViewResponse>(`${gamePath(gameId)}/reset`, 'POST', {}),
 }
 
 export async function loadAssetManifest() {
   try {
     const response = await fetch('/asset-manifest.json')
     if (!response.ok) return null
-    return (await response.json()) as import('../types/game').AssetManifest
+    return (await response.json()) as AssetManifest
   } catch {
     return null
   }

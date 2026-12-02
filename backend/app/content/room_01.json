@@ -1,10 +1,15 @@
 {
-  "content_version": "room1-mvp-1",
+  "content_version": "three-rooms-1",
+  "status": "draft",
   "room_id": "room_01",
   "name": "The Awakening Chamber",
+  "scene_asset_id": "scene.room_01",
+  "entry_requires_puzzle": null,
+  "entry_locked_text": null,
   "objective": "Find a way to open the security door.",
   "objective_complete": "The security door is unlocked. Room 1 is complete.",
-  "scene_asset_id": "scene.room_01",
+  "status_locked": "Security door locked",
+  "status_unlocked": "Security door unlocked · Room 1 complete",
   "objects": {
     "r1_camera": {
       "label": "Surveillance Camera",
@@ -22,7 +27,7 @@
       "collect_text": "You found a security card and a handover memo.",
       "repeat_text": "You have already collected the drawer contents.",
       "item_ids": ["security_card", "memo_orion"],
-      "journal_entry_id": "memo_orion"
+      "collect_journal_ids": ["memo_orion"]
     },
     "r1_shift_board": {
       "label": "Shift Log Board",
@@ -36,8 +41,10 @@
       "alt_text": "Security terminal for a four-digit PIN",
       "asset_id": "object.r1_terminal",
       "actions": ["use"],
-      "required_item_id": "security_card",
-      "use_text": "Enter the four-digit access PIN. Use the handover memo and shift log."
+      "interaction": "puzzle",
+      "use_text": "Enter the four-digit access PIN. Use the handover memo and shift log.",
+      "enabled_when": {"item": "security_card"},
+      "locked_text": "A security card is required to use the terminal."
     },
     "r1_door": {
       "label": "Security Door",
@@ -53,6 +60,7 @@
   },
   "journal_entries": {
     "memo_orion": {
+      "status": "gdd",
       "title": "Security Handover Memo",
       "text": "Security handover: access entries must follow the facility's chronological process: Arrival → Calibration → Lockdown → Evacuation. Emergency protocol keyword: ORION. Keep this memo for the central console."
     }
@@ -61,19 +69,39 @@
     "id": "r1",
     "answer": "4729",
     "input_kind": "four_digit_pin",
+    "title": "Security Terminal",
     "prompt": "Enter the four-digit access PIN. Use the handover memo and shift log.",
+    "input_label": "Access PIN",
+    "placeholder": "Four digits",
+    "submit_label": "Submit PIN",
+    "requires": {"item": "security_card"},
+    "requires_text": "A security card is required to use the terminal.",
+    "format_error_text": "Enter exactly four digits.",
     "success_text": "Security override accepted. Door unlocked.",
     "failure_text": "Access denied. Verify the order of the shift logs.",
-    "already_solved_text": "The security door is already unlocked."
+    "already_solved_text": "The security door is already unlocked.",
+    "success_events": [
+      {"type": "puzzle_solved", "subject_id": "r1"},
+      {"type": "door_unlocked", "subject_id": "r1_door"}
+    ]
   },
   "hints": [
     "The handover memo tells you what kind of order matters.",
     "Match the four stages in the memo to the digits on the board.",
     "Read the stages as Arrival, Calibration, Lockdown, Evacuation; enter their digits in that order."
   ],
+  "knowledge": [
+    {"id": "room_01.entered", "text": "The player has entered the Awakening Chamber.", "when": {"always": true}},
+    {"id": "item.security_card.collected", "text": "The player has collected a security card.", "when": {"item": "security_card"}},
+    {"id": "item.memo_orion.collected", "text": "The player has collected a handover memo.", "when": {"item": "memo_orion"}},
+    {"id": "object.r1_shift_board.inspected", "text": "The player has inspected the shift log board.", "when": {"inspected": "r1_shift_board"}},
+    {"id": "puzzle.r1.solved", "text": "The Room 1 puzzle is solved and the security door is unlocked.", "when": {"puzzle": "r1"}}
+  ],
   "mock_chat": {
     "default": "Doctor Victor response placeholder. Explore the room and inspect its objects.",
-    "card_found": "Doctor Victor response placeholder. Your inventory now includes a security card and a memo.",
-    "door_unlocked": "Doctor Victor response placeholder. The security door is unlocked."
+    "by_fact": [
+      {"fact": "puzzle.r1.solved", "text": "Doctor Victor response placeholder. The security door is unlocked."},
+      {"fact": "item.security_card.collected", "text": "Doctor Victor response placeholder. You have a security card and a memo."}
+    ]
   }
 }

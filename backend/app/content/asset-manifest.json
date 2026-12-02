@@ -1,5 +1,5 @@
 {
-  "manifest_version": "room1-mvp-1",
+  "manifest_version": "three-rooms-1",
   "assets": {
     "scene.room_01": {"kind": "image", "path": null, "placeholder_label": "The Awakening Chamber", "alt_text": "Room 1 interactive scene"},
     "object.r1_camera": {"kind": "image", "path": null, "placeholder_label": "Surveillance Camera", "alt_text": "Ceiling surveillance camera"},
@@ -8,6 +8,19 @@
     "object.r1_terminal": {"kind": "image", "path": null, "placeholder_label": "Security Terminal", "alt_text": "Security terminal for a four-digit PIN"},
     "object.r1_door": {"kind": "image", "path": null, "placeholder_label": "Security Door", "alt_text": "Door leading out of Room 1"},
     "item.security_card": {"kind": "image", "path": null, "placeholder_label": "Security Card", "alt_text": "Security card"},
-    "item.memo_orion": {"kind": "image", "path": null, "placeholder_label": "Security Handover Memo", "alt_text": "Handover memo"}
+    "item.memo_orion": {"kind": "image", "path": null, "placeholder_label": "Security Handover Memo", "alt_text": "Handover memo"},
+    "scene.room_02": {"kind": "image", "path": null, "placeholder_label": "The Power Control Room", "alt_text": "Room 2 interactive scene"},
+    "object.r2_manual": {"kind": "image", "path": null, "placeholder_label": "Maintenance Manual", "alt_text": "Maintenance manual with a power-up checklist"},
+    "object.r2_relay_panel": {"kind": "image", "path": null, "placeholder_label": "Relay Control Panel", "alt_text": "Control panel with four relays labeled A, B, C and D"},
+    "object.r2_diagnostic": {"kind": "image", "path": null, "placeholder_label": "Diagnostic Console", "alt_text": "Diagnostic console showing the power status"},
+    "object.r2_cabinet": {"kind": "image", "path": null, "placeholder_label": "Maintenance Cabinet", "alt_text": "Maintenance cabinet"},
+    "object.r2_core_door": {"kind": "image", "path": null, "placeholder_label": "Core Access Door", "alt_text": "Door leading from Room 2 to the core"},
+    "item.isolation_fuse": {"kind": "image", "path": null, "placeholder_label": "Isolation Fuse", "alt_text": "Isolation fuse"},
+    "scene.room_03": {"kind": "image", "path": null, "placeholder_label": "The AI Core", "alt_text": "Room 3 interactive scene"},
+    "object.r3_core_screen": {"kind": "image", "path": null, "placeholder_label": "Core Display", "alt_text": "Central display among the core servers"},
+    "object.r3_emergency_terminal": {"kind": "image", "path": null, "placeholder_label": "Emergency Protocol Terminal", "alt_text": "Emergency terminal for three protocol keywords"},
+    "object.r3_manufacturer_plate": {"kind": "image", "path": null, "placeholder_label": "Manufacturer Plate", "alt_text": "Engraved manufacturer plate"},
+    "object.r3_exit": {"kind": "image", "path": null, "placeholder_label": "Emergency Exit", "alt_text": "Armored emergency exit"},
+    "object.r3_shutdown_port": {"kind": "image", "path": null, "placeholder_label": "Isolation Port", "alt_text": "Port for an isolation fuse"}
   }
 }

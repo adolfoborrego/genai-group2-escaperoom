@@ -5,11 +5,12 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from backend.app.content.loader import room_one
+from backend.app.content.loader import GameContent, load_content
 from backend.app.game.state import GameState
 
 from .context import AuthorizedCharacterContext, authorized_context
 from .memory import ConversationMemory
+from .policy import OutputPolicy, check_dialogue, output_policy
 from .providers import DialogueProvider
 
 
@@ -22,12 +23,6 @@ TOKENS = (
     "narrative_events", "hint_restrictions", "output_format",
 )
 HINT_REQUEST = re.compile(r"\b(hint|clue|answer|solution|pin|code|password)\b", re.I)
-DIGIT_WORDS = {word: str(n) for n, word in enumerate(
-    ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
-)}
-DOOR_CLAIM = re.compile(r"\bdoor\b.{0,35}\b(unlocked|open|opened)\b|\b(unlocked|opened)\b.{0,35}\bdoor\b", re.I)
-CARD_CLAIM = re.compile(r"\b(you|player)\b.{0,25}\b(have|collected|found)\b.{0,20}\b(security\s+)?card\b", re.I)
-PUZZLE_CLAIM = re.compile(r"\b(you|player)\b.{0,25}\b(solved|completed)\b.{0,20}\b(puzzle|terminal|code)\b|\b(puzzle|terminal)\b.{0,25}\b(solved|completed)\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -50,7 +45,7 @@ def render_prompt(context: AuthorizedCharacterContext, history: tuple[tuple[str,
         "personality_configuration": {key: configs[key] for key in ("personality", "background", "dialogue_style", "narrative_constraints")},
         "current_room_context": {"room_id": context.room_id, "objective_key": context.current_objective_key},
         "authorized_knowledge": {"observed_fact_ids": context.observed_fact_ids, "allowed_game_facts": context.allowed_game_facts},
-        "player_actions_inventory": {"approved_observations": context.allowed_game_facts[1:]},
+        "player_actions_inventory": {"approved_observations": context.allowed_game_facts},
         "conversation_history": [{"player": player, "doctor_victor": reply} for player, reply in history],
         "narrative_events": {"recent_event_ids": context.recent_event_ids},
         "hint_restrictions": {
@@ -64,20 +59,18 @@ def render_prompt(context: AuthorizedCharacterContext, history: tuple[tuple[str,
         },
         "output_format": {"required_json_fields": ["dialogue"], "max_dialogue_characters": 600},
     }
-    for token in TOKENS:
-        placeholder = "{{" + token + "}}"
-        if template.count(placeholder) != 1:
-            raise ValueError(f"Prompt template missing or duplicates {token}")
-        template = template.replace(placeholder, json.dumps(values[token], ensure_ascii=False))
-    if re.search(r"{{[^}]+}}", template):
-        raise ValueError("Unknown prompt template token")
-    if len(template) > 16_000:
+    found = re.findall(r"{{([^}]+)}}", template)
+    if sorted(found) != sorted(TOKENS):
+        raise ValueError("Prompt template has missing, duplicate or unknown tokens")
+    # One pass: a token typed by the player stays plain text.
+    prompt = re.sub(r"{{([^}]+)}}", lambda match: json.dumps(values[match[1]], ensure_ascii=False), template)
+    if len(prompt) > 16_000:
         raise ValueError("Rendered prompt exceeds the configured size bound")
-    return template
+    return prompt
 
 
-def validate_output(raw: str, context: AuthorizedCharacterContext) -> str:
-    """Reject hidden solutions, state commands, and simple false progress claims."""
+def validate_output(raw: str, policy: OutputPolicy) -> str:
+    """Accept one dialogue-only JSON object that the output policy allows."""
     value = json.loads(raw)
     if not isinstance(value, dict) or set(value) != {"dialogue"}:
         raise ValueError("Expected dialogue-only JSON object")
@@ -85,50 +78,44 @@ def validate_output(raw: str, context: AuthorizedCharacterContext) -> str:
     if not isinstance(line, str) or not 1 <= len(line.strip()) <= 600:
         raise ValueError("Dialogue is empty or too long")
     line = line.strip()
-    secret = room_one()["puzzle"]["answer"]
-    digits_only = re.sub(r"[^0-9]", "", line)
-    spelled_digits = "".join(DIGIT_WORDS[word.lower()] for word in re.findall(r"\b[a-z]+\b", line, re.I)
-                             if word.lower() in DIGIT_WORDS)
-    if secret in digits_only or secret in spelled_digits:
-        raise ValueError("Dialogue disclosed private puzzle answer")
-    if "puzzle.r1.solved" not in context.observed_fact_ids and DOOR_CLAIM.search(line):
-        raise ValueError("Dialogue claimed uncommitted door state")
-    if "puzzle.r1.solved" not in context.observed_fact_ids and PUZZLE_CLAIM.search(line):
-        raise ValueError("Dialogue claimed uncommitted puzzle state")
-    if "item.security_card.collected" not in context.observed_fact_ids and CARD_CLAIM.search(line):
-        raise ValueError("Dialogue claimed uncollected item")
-    if re.search(r"\b(arrival|calibration|lockdown|evacuation)\b.*\b(arrival|calibration|lockdown|evacuation)\b", line, re.I):
-        raise ValueError("Dialogue may be giving an unauthorized puzzle sequence")
-    approved_level = context.approved_hint.level if context.approved_hint else 0
-    if any(hint.lower() in line.lower() for hint in room_one()["hints"][approved_level:]):
-        raise ValueError("Dialogue disclosed an unapproved hint tier")
+    check_dialogue(line, policy)
     return line
 
 
 class DoctorVictorService:
-    def __init__(self, provider: DialogueProvider, mode: str, memory: ConversationMemory | None = None):
+    """``reply`` only reads; ``remember`` stores a reply that is still current."""
+
+    def __init__(self, provider: DialogueProvider, mode: str, memory: ConversationMemory | None = None,
+                 content: GameContent | None = None):
         self.provider = provider
         self.mode = mode
         self.memory = memory or ConversationMemory()
+        self.content = content or load_content()
 
-    def chat(self, state: GameState, player_message: str) -> DialogueResult:
-        context = authorized_context(state)
+    def reply(self, state: GameState, player_message: str) -> DialogueResult:
+        narrative = self.content.narrative
+        context = authorized_context(state, self.content)
         if HINT_REQUEST.search(player_message):
-            reply = (f"Approved hint level {context.approved_hint.level}: {context.approved_hint.text}"
-                     if context.approved_hint else "Use the hint control for an approved Room 1 hint.")
-            self.memory.append(state.game_id, player_message, reply)
-            return DialogueResult(reply, "mock")
+            hint = context.approved_hint
+            mode = "mock" if self.mode == "mock" else "fallback"  # fixed text never comes from a live model
+            if hint is None:
+                return DialogueResult(narrative["no_hint_reply"], mode)
+            prefix = narrative["approved_hint_prefix"].replace("{level}", str(hint.level))
+            return DialogueResult(prefix.replace("{text}", hint.text), mode)
         try:
             prompt = render_prompt(context, self.memory.recent(state.game_id))
             raw = self.provider.generate(prompt, player_message, context)
-            reply = validate_output(raw, context)
-            mode = self.mode
+            return DialogueResult(validate_output(raw, output_policy(state, self.content)), self.mode)
         except Exception:
             # Provider errors, timeouts, malformed prompts, and invalid output use safe copy.
-            reply = "Doctor Victor is unavailable. Continue exploring the room or use the hint control."
-            mode = "fallback"
-        self.memory.append(state.game_id, player_message, reply)
-        return DialogueResult(reply, mode)
+            return DialogueResult(narrative["fallback_dialogue"], "fallback")
+
+    def epoch(self, game_id: str) -> int:
+        return self.memory.epoch(game_id)
+
+    def remember(self, game_id: str, player_message: str, reply: str, epoch: int) -> bool:
+        """False means the session was reset since ``epoch``; nothing is stored."""
+        return self.memory.append(game_id, player_message, reply, epoch)
 
     def clear(self, game_id: str) -> None:
         self.memory.clear(game_id)

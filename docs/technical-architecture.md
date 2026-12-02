@@ -2,6 +2,8 @@
 
 Status: proposed implementation contract for team review. The baseline GDD is [`game-design.md`](game-design.md); its earlier character specification is historical. The updated project decisions and [`decisions.md`](decisions.md) take precedence where they conflict.
 
+Three-room update (D09, team review pending): [three-room-contract](three-room-contract.md) takes precedence where it differs; it changes the mutation and ending responses, `Scene`, `PublicState` and AI output validation.
+
 ## Scope and consistency with the GDD
 
 The GDD already matches the desktop browser, 2D point and click format, React/TypeScript, FastAPI/Python, configurable LLM, three rooms, contextual chat, progressive hints, adaptive narrative, deterministic puzzles, fallback mode, and ten person team. Its room objects, puzzle logic, accessibility notes, test cases, and proposed endpoints are useful starting material, subject to content review.
@@ -24,7 +26,7 @@ React UI  -- typed HTTP requests -->  FastAPI routes
 
 The game engine applies validated player actions to a session and emits a public state and events. FastAPI handles transport and session lookup. The AI service reads a separate, deliberately limited context projection. It returns text; its output has no path to the engine's state mutation methods. Adaptive narrative means choosing approved context and content variants based on confirmed events, then optionally asking a provider to phrase dialogue. It does not mean generated rules or generated puzzle outcomes.
 
-For the first vertical slice, use a process local session store keyed by an opaque `game_id`. Keep a narrow store interface so persistence can change later. Process restart losing sessions and multiworker deployment are accepted limitations of this proposed demo mode; confirm persistence needs before implementation. Keep secrets in backend environment configuration. `AI_MODE=mock|live` selects a deterministic local implementation or configured provider. Provider/model, timeout, and credentials are server settings, not frontend settings.
+For the first vertical slice, use a process local session store keyed by an opaque `game_id`. Keep a narrow store interface so persistence can change later. Process restart losing sessions and multiworker deployment are accepted limitations of this proposed demo mode; confirm persistence needs before implementation. Keep secrets in backend environment configuration. `DOCTOR_VICTOR_PROVIDER=mock|openai_compatible` selects a deterministic local implementation or configured provider. Provider/model, timeout, and credentials are server settings, not frontend settings.
 
 ## Proposed repository tree
 
@@ -32,7 +34,7 @@ This is a target layout, not a request to create empty scaffolding now.
 
 ```text
 AGENTS.md
-README.md                         # currently deleted in working tree; resolve with its owner
+README.md                         # setup and run guide
 docs/
   game-design.md                  # existing legacy GDD; preserve pending content review
   technical-architecture.md

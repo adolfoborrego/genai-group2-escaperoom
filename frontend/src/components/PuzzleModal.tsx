@@ -1,58 +1,121 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import type { InteractionView } from '../types/game'
+import type { PuzzleInteraction } from '../types/game'
+import { useDialog } from './useDialog'
 
 interface Props {
-  interaction: InteractionView
+  interaction: PuzzleInteraction
   busy: boolean
   notice: string | null
   onClose: () => void
-  onSubmit: (answer: string) => void
+  /** Resolves to true when the server judged a well-formed answer incorrect. */
+  onSubmit: (answer: string) => Promise<boolean>
 }
 
+// Busy controls use aria-disabled instead of disabled so focus is not lost during a request.
 export default function PuzzleModal({ interaction, busy, notice, onClose, onSubmit }: Props) {
   const [answer, setAnswer] = useState('')
+  const [sequence, setSequence] = useState<string[]>([])
+  const dialogRef = useDialog(onClose, busy)
   const inputRef = useRef<HTMLInputElement>(null)
+  const firstOptionRef = useRef<HTMLButtonElement>(null)
+  const submitRef = useRef<HTMLButtonElement>(null)
 
+  const isPin = interaction.input_kind === 'four_digit_pin'
+  const isSequence = interaction.input_kind === 'relay_sequence'
+  const options = interaction.options ?? []
+  const allSelected = isSequence && options.length > 0 && sequence.length === options.length
+
+  // Enter then submits the finished sequence without extra navigation.
   useEffect(() => {
-    inputRef.current?.focus()
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !busy) onClose()
-    }
-    window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
-  }, [busy, onClose])
+    if (allSelected) submitRef.current?.focus()
+  }, [allSelected])
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    onSubmit(answer)
+    const value = isSequence ? sequence.join('-') : answer.trim()
+    if (busy || !value) return
+    const incorrect = await onSubmit(value)
+    if (!incorrect) return
+    if (isSequence) {
+      setSequence([])
+      firstOptionRef.current?.focus()
+    } else {
+      inputRef.current?.focus()
+      inputRef.current?.select()
+    }
+  }
+
+  function editSequence(next: string[]) {
+    if (!busy) setSequence(next)
+  }
+
+  function close() {
+    if (!busy) onClose()
   }
 
   return (
     <div className="modal-backdrop" role="presentation">
-      <section className="modal" role="dialog" aria-modal="true" aria-labelledby="puzzle-title" aria-describedby="puzzle-prompt">
+      <section ref={dialogRef} className="modal" role="dialog" aria-modal="true" aria-labelledby="puzzle-title" aria-describedby="puzzle-prompt">
         <div className="card-heading">
-          <h2 id="puzzle-title">Security Terminal</h2>
-          <button type="button" className="icon-button" onClick={onClose} disabled={busy} aria-label="Close puzzle">×</button>
+          <h2 id="puzzle-title">{interaction.title}</h2>
+          <button type="button" className="icon-button" onClick={close} aria-disabled={busy} aria-label="Close puzzle">×</button>
         </div>
         <p id="puzzle-prompt">{interaction.prompt}</p>
+        {interaction.warning && <p className="modal-warning">{interaction.warning}</p>}
         {notice && <p className="puzzle-notice" role="status">{notice}</p>}
-        <form onSubmit={submit}>
-          <label htmlFor="puzzle-answer">Access PIN</label>
-          <input
-            ref={inputRef}
-            id="puzzle-answer"
-            value={answer}
-            onChange={(event) => setAnswer(event.target.value)}
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={4}
-            placeholder="Four digits"
-            required
-            disabled={busy}
-          />
+        <form onSubmit={(event) => void submit(event)}>
+          {isSequence ? (
+            <>
+              <span className="field-label" id="puzzle-sequence-label">{interaction.input_label}</span>
+              <div className="relay-options" role="group" aria-labelledby="puzzle-sequence-label">
+                {options.map((option, index) => (
+                  <button
+                    key={option}
+                    ref={index === 0 ? firstOptionRef : undefined}
+                    type="button"
+                    className="secondary-button relay-option"
+                    data-initial-focus={index === 0 ? true : undefined}
+                    onClick={() => { if (!sequence.includes(option)) editSequence([...sequence, option]) }}
+                    aria-disabled={busy || sequence.includes(option)}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+              <p className="relay-sequence" role="status">
+                <span className="sr-only">Selected order: </span>
+                {sequence.length ? sequence.join(' → ') : interaction.placeholder}
+              </p>
+              <div className="relay-edit">
+                <button type="button" className="secondary-button" onClick={() => editSequence(sequence.slice(0, -1))} aria-disabled={busy || sequence.length === 0}>Undo</button>
+                <button type="button" className="secondary-button" onClick={() => editSequence([])} aria-disabled={busy || sequence.length === 0}>Reset</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <label htmlFor="puzzle-answer">{interaction.input_label}</label>
+              <input
+                ref={inputRef}
+                id="puzzle-answer"
+                className={isPin ? 'pin-input' : undefined}
+                data-initial-focus
+                value={answer}
+                onChange={(event) => setAnswer(event.target.value)}
+                inputMode={isPin ? 'numeric' : 'text'}
+                maxLength={isPin ? 4 : 64}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder={interaction.placeholder}
+                required
+                readOnly={busy}
+              />
+            </>
+          )}
           <div className="modal-actions">
-            <button type="button" className="secondary-button" onClick={onClose} disabled={busy}>Cancel</button>
-            <button type="submit" className="primary-button" disabled={busy}>{busy ? 'Checking…' : 'Submit PIN'}</button>
+            <button type="button" className="secondary-button" onClick={close} aria-disabled={busy}>Cancel</button>
+            <button ref={submitRef} type="submit" className="primary-button" aria-disabled={busy || (isSequence && sequence.length === 0)}>
+              {busy ? 'Checking…' : interaction.submit_label}
+            </button>
           </div>
         </form>
       </section>

@@ -1,1 +1,1 @@
-"""Provider-independent dialogue boundary. Only mock mode exists in the MVP."""
+"""Provider-independent dialogue boundary. It returns text and never changes game state."""

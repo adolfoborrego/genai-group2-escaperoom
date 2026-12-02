@@ -1,0 +1,20 @@
+{
+  "content_version": "three-rooms-1",
+  "status": "draft",
+  "fallback_dialogue": "Doctor Victor is unavailable. Continue exploring the room or use the hint control.",
+  "no_hint_reply": "Use the hint control for an approved hint.",
+  "approved_hint_prefix": "Approved hint level {level}: {text}",
+  "event_lines": {
+    "game.started": "[Placeholder] Doctor Victor notes that the session has started.",
+    "item.security_card.collected": "[Placeholder] Doctor Victor notes that the security card was collected.",
+    "puzzle.r1.solved": "[Placeholder] Doctor Victor notes that the security override was accepted.",
+    "room.room_02.entered": "[Placeholder] Doctor Victor notes the arrival in the Power Control Room.",
+    "item.isolation_fuse.collected": "[Placeholder] Doctor Victor notes that the isolation fuse was collected.",
+    "puzzle.r2.solved": "[Placeholder] Doctor Victor notes that power was restored.",
+    "room.room_03.entered": "[Placeholder] Doctor Victor notes the arrival in the AI Core.",
+    "protocol.verified": "[Placeholder] Doctor Victor notes that the emergency protocol was verified.",
+    "ending.ending_cooperation": "[Placeholder] Doctor Victor notes the decision to cooperate.",
+    "ending.ending_shutdown": "[Placeholder] Doctor Victor notes the decision to shut down the core.",
+    "ending.ending_containment": "[Placeholder] Doctor Victor notes the decision to force the emergency exit."
+  }
+}

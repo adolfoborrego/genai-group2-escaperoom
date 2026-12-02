@@ -1,0 +1,132 @@
+{
+  "content_version": "three-rooms-1",
+  "status": "draft",
+  "room_id": "room_02",
+  "name": "The Power Control Room",
+  "scene_asset_id": "scene.room_02",
+  "entry_requires_puzzle": "r1",
+  "entry_locked_text": "The security door is locked.",
+  "objective": "Restore power safely with a relay sequence.",
+  "objective_complete": "Power is restored and the core access door is unlocked. Room 2 is complete.",
+  "status_locked": "Power offline · Core access door locked",
+  "status_unlocked": "Power restored · Core access door unlocked",
+  "objects": {
+    "r2_manual": {
+      "label": "Maintenance Manual",
+      "alt_text": "Maintenance manual with a power-up checklist",
+      "asset_id": "object.r2_manual",
+      "actions": ["inspect"],
+      "inspect_text": "The manual is open at the safe power-up checklist. It has been added to your documents.",
+      "inspect_journal_ids": ["r2_manual"]
+    },
+    "r2_relay_panel": {
+      "label": "Relay Control Panel",
+      "alt_text": "Control panel with four relays labeled A, B, C and D",
+      "asset_id": "object.r2_relay_panel",
+      "actions": ["use"],
+      "interaction": "puzzle",
+      "use_text": "Select the order of the four relays."
+    },
+    "r2_diagnostic": {
+      "label": "Diagnostic Console",
+      "alt_text": "Diagnostic console showing the power status",
+      "asset_id": "object.r2_diagnostic",
+      "actions": ["inspect"],
+      "inspect_text": "Diagnostic console: power offline. A maintenance log entry is available.",
+      "inspect_journal_ids": ["doc_maintenance_log"],
+      "inspect_variants": [
+        {"when": {"puzzle": "r2"}, "text": "Emergency protocol keyword: ECHO", "journal_ids": ["r2_protocol_keyword"]}
+      ]
+    },
+    "r2_cabinet": {
+      "label": "Maintenance Cabinet",
+      "alt_text": "Maintenance cabinet",
+      "asset_id": "object.r2_cabinet",
+      "actions": ["inspect", "collect"],
+      "inspect_text": "The maintenance cabinet contains an isolation fuse and a printed notice.",
+      "inspect_journal_ids": ["doc_isolation_notice"],
+      "inspect_variants": [
+        {"when": {"item": "isolation_fuse"}, "text": "The isolation fuse has been collected. The printed notice is still in the cabinet.", "journal_ids": []}
+      ],
+      "item_ids": ["isolation_fuse"],
+      "collect_text": "You found an isolation fuse and a printed notice.",
+      "repeat_text": "You have already collected the isolation fuse.",
+      "collect_journal_ids": ["doc_isolation_notice"]
+    },
+    "r2_core_door": {
+      "label": "Core Access Door",
+      "alt_text": "Door leading from Room 2 to the core",
+      "asset_id": "object.r2_core_door",
+      "actions": ["move"],
+      "target_room_id": "room_03"
+    }
+  },
+  "items": {
+    "isolation_fuse": {"label": "Isolation Fuse", "description": "A component for emergency isolation.", "asset_id": "item.isolation_fuse"}
+  },
+  "journal_entries": {
+    "r2_manual": {
+      "status": "gdd",
+      "title": "Maintenance Manual",
+      "text": "Safe power-up checklist:\n1. Relay B must start the sequence.\n2. Relay D must be activated immediately after B.\n3. Relay A must be activated after D.\n4. Relay C must be activated last."
+    },
+    "doc_maintenance_log": {
+      "status": "draft",
+      "provenance": "narrative-bible_v1",
+      "title": "Maintenance Log",
+      "text": "Power to the lower sectors interrupted. Authorization: CENTRAL CONTROL. Manual restart required."
+    },
+    "doc_isolation_notice": {
+      "status": "draft",
+      "provenance": "narrative-bible_v1",
+      "title": "Isolation Notice",
+      "text": "Isolation fuse: manual disconnect for the core. Use only if the central system stops complying with oversight."
+    },
+    "r2_protocol_keyword": {
+      "status": "gdd",
+      "title": "Diagnostic Console Keyword",
+      "text": "Emergency protocol keyword: ECHO"
+    }
+  },
+  "puzzle": {
+    "id": "r2",
+    "answer": "B-D-A-C",
+    "input_kind": "relay_sequence",
+    "title": "Relay Control Panel",
+    "prompt": "Select the four relays in the safe power-up order. Use the maintenance manual.",
+    "input_label": "Relay sequence",
+    "placeholder": "No relays selected",
+    "submit_label": "Submit sequence",
+    "options": ["A", "B", "C", "D"],
+    "warning": "Restoring the power grid will give you access to the core.",
+    "format_error_text": "Select each of the four relays exactly once.",
+    "success_text": "Power restored. Core access door unlocked. Check the Diagnostic Console.",
+    "failure_text": "Power sequence rejected. Review the maintenance manual.",
+    "already_solved_text": "Power is already restored.",
+    "success_events": [
+      {"type": "puzzle_solved", "subject_id": "r2"},
+      {"type": "door_unlocked", "subject_id": "r2_core_door"}
+    ]
+  },
+  "hints": [
+    "The manual states a strict order, not simply which relays to use.",
+    "Start with B, keep D immediately behind it, and leave C for the end.",
+    "Only A can fit between D and the final relay C."
+  ],
+  "knowledge": [
+    {"id": "room_02.entered", "text": "The player has entered the Power Control Room.", "when": {"always": true}},
+    {"id": "journal.r2_manual.found", "text": "The player has read the maintenance manual.", "when": {"journal": "r2_manual"}},
+    {"id": "item.isolation_fuse.collected", "text": "The player has collected an isolation fuse.", "when": {"item": "isolation_fuse"}},
+    {"id": "puzzle.r2.solved", "text": "The Room 2 puzzle is solved, power is restored and the core access door is unlocked.", "when": {"puzzle": "r2"}},
+    {"id": "journal.r2_protocol_keyword.found", "text": "The player has read the keyword on the diagnostic console.", "when": {"journal": "r2_protocol_keyword"}}
+  ],
+  "mock_chat": {
+    "default": "Doctor Victor response placeholder. Explore the power control room and inspect its objects.",
+    "by_fact": [
+      {"fact": "journal.r2_protocol_keyword.found", "text": "Doctor Victor response placeholder. You have read the diagnostic console message."},
+      {"fact": "puzzle.r2.solved", "text": "Doctor Victor response placeholder. Power is restored."},
+      {"fact": "item.isolation_fuse.collected", "text": "Doctor Victor response placeholder. You have an isolation fuse."},
+      {"fact": "journal.r2_manual.found", "text": "Doctor Victor response placeholder. You have read the maintenance manual."}
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 export interface ChatLine {
   id: number
@@ -15,11 +15,16 @@ interface Props {
 
 export default function DoctorVictorChat({ lines, busy, mode, onSend }: Props) {
   const [message, setMessage] = useState('')
+  const logRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight
+  }, [lines, busy])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const trimmed = message.trim()
-    if (!trimmed) return
+    if (busy || !trimmed) return
     if (await onSend(trimmed)) setMessage('')
   }
 
@@ -29,9 +34,9 @@ export default function DoctorVictorChat({ lines, busy, mode, onSend }: Props) {
         <h2 id="chat-title">Doctor Victor</h2>
         <span className="mode-tag">{mode === 'live' ? 'LLM response' : mode === 'fallback' ? 'Service fallback' : mode === 'mock' ? 'Mock response' : 'Ready to chat'}</span>
       </div>
-      <p className="muted chat-note">Doctor Victor can discuss authorized room context. Chat cannot change game progress; hints follow the server-approved sequence.</p>
-      <div className="chat-log" role="log" aria-live="polite" aria-label="Conversation">
-        {lines.length === 0 ? <p className="muted">Ask a question to see a contextual placeholder response.</p> : lines.map((line) => (
+      <p className="muted chat-note">Doctor Victor can discuss what you have discovered so far. Chat cannot change game progress; hints follow the server-approved sequence.</p>
+      <div ref={logRef} className="chat-log" tabIndex={0} role="log" aria-live="polite" aria-label="Conversation">
+        {lines.length === 0 ? <p className="muted">No messages yet.</p> : lines.map((line) => (
           <p className={`chat-line ${line.speaker === 'player' ? 'player' : 'character'}`} key={line.id}>
             <strong>{line.speaker === 'player' ? 'You' : 'Doctor Victor'}</strong>
             <span>{line.text}</span>
@@ -41,8 +46,8 @@ export default function DoctorVictorChat({ lines, busy, mode, onSend }: Props) {
       </div>
       <form className="chat-form" onSubmit={submit}>
         <label htmlFor="chat-input" className="sr-only">Message Doctor Victor</label>
-        <input id="chat-input" value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Ask a question…" maxLength={500} disabled={busy} />
-        <button type="submit" className="primary-button" disabled={busy || !message.trim()}>Send</button>
+        <input id="chat-input" value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Ask a question…" maxLength={500} readOnly={busy} />
+        <button type="submit" className="primary-button" aria-disabled={busy || !message.trim()}>Send</button>
       </form>
     </section>
   )

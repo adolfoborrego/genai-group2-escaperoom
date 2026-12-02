@@ -6,6 +6,8 @@ from typing import Protocol
 
 import httpx
 
+from backend.app.content.loader import GameContent, load_content
+
 from .context import AuthorizedCharacterContext
 
 
@@ -15,13 +17,14 @@ class DialogueProvider(Protocol):
 
 @dataclass(frozen=True)
 class MockProvider:
+    """Deterministic lines from the current room's ``mock_chat`` table."""
+
+    content: GameContent | None = None
+
     def generate(self, system_prompt: str, player_message: str, context: AuthorizedCharacterContext) -> str:
-        if "puzzle.r1.solved" in context.observed_fact_ids:
-            line = "Doctor Victor response placeholder. The security door is unlocked."
-        elif "item.security_card.collected" in context.observed_fact_ids:
-            line = "Doctor Victor response placeholder. You have a security card and a memo."
-        else:
-            line = "Doctor Victor response placeholder. Explore the room and inspect its objects."
+        table = (self.content or load_content()).room(context.room_id)["mock_chat"]
+        line = next((entry["text"] for entry in table["by_fact"] if entry["fact"] in context.observed_fact_ids),
+                    table["default"])
         return json.dumps({"dialogue": line})
 
 

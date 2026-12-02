@@ -1,0 +1,108 @@
+{
+  "content_version": "three-rooms-1",
+  "status": "draft",
+  "room_id": "room_03",
+  "name": "The AI Core",
+  "scene_asset_id": "scene.room_03",
+  "entry_requires_puzzle": "r2",
+  "entry_locked_text": "The core access door is locked.",
+  "objective": "Activate the emergency protocol.",
+  "objective_complete": "The emergency protocol is verified. Choose what to do at the emergency exit.",
+  "status_locked": "Emergency protocol not verified",
+  "status_unlocked": "Emergency protocol verified · Emergency exit available",
+  "objects": {
+    "r3_core_screen": {
+      "label": "Core Display",
+      "alt_text": "Central display among the core servers",
+      "asset_id": "object.r3_core_screen",
+      "actions": ["inspect"],
+      "inspect_text": "The core display shows that the core is online."
+    },
+    "r3_emergency_terminal": {
+      "label": "Emergency Protocol Terminal",
+      "alt_text": "Emergency terminal for three protocol keywords",
+      "asset_id": "object.r3_emergency_terminal",
+      "actions": ["use"],
+      "interaction": "puzzle",
+      "use_text": "Enter the three protocol keywords in order of facility traversal: Awakening → Power → Core."
+    },
+    "r3_manufacturer_plate": {
+      "label": "Manufacturer Plate",
+      "alt_text": "Engraved manufacturer plate",
+      "asset_id": "object.r3_manufacturer_plate",
+      "actions": ["inspect"],
+      "inspect_text": "Local core keyword: NOVA",
+      "inspect_journal_ids": ["r3_protocol_keyword"]
+    },
+    "r3_exit": {
+      "label": "Emergency Exit",
+      "alt_text": "Armored emergency exit",
+      "asset_id": "object.r3_exit",
+      "actions": ["use"],
+      "interaction": "ending_choice",
+      "use_text": "The emergency exit is waiting for your decision.",
+      "enabled_when": {"puzzle": "r3"},
+      "locked_text": "The emergency exit is locked. Verify the emergency protocol first."
+    },
+    "r3_shutdown_port": {
+      "label": "Isolation Port",
+      "alt_text": "Port for an isolation fuse",
+      "asset_id": "object.r3_shutdown_port",
+      "actions": ["inspect"],
+      "inspect_text": "An isolation fuse fits this port. The fuse is required to shut down the core. A document fragment is attached beside the port.",
+      "inspect_journal_ids": ["doc_lazarus_fragment"]
+    }
+  },
+  "items": {},
+  "journal_entries": {
+    "r3_protocol_keyword": {
+      "status": "gdd",
+      "title": "Manufacturer Plate Keyword",
+      "text": "Local core keyword: NOVA"
+    },
+    "doc_lazarus_fragment": {
+      "status": "draft",
+      "provenance": "narrative-bible_v1",
+      "title": "Project Lazarus Fragment",
+      "text": "PROJECT LAZARUS — Containment directive: this project must never leave the facility. Further information is restricted to authorized personnel."
+    }
+  },
+  "puzzle": {
+    "id": "r3",
+    "answer": "ORION-ECHO-NOVA",
+    "input_kind": "keyword_triplet",
+    "title": "Emergency Protocol Terminal",
+    "prompt": "Enter the three protocol keywords in order of facility traversal: Awakening → Power → Core.",
+    "input_label": "Protocol keywords",
+    "placeholder": "WORD-WORD-WORD",
+    "submit_label": "Submit protocol",
+    "format_error_text": "Enter exactly three words separated by hyphens.",
+    "success_text": "Emergency protocol verified. The emergency exit is available.",
+    "failure_text": "Protocol mismatch. Verify each section's keyword.",
+    "already_solved_text": "The emergency protocol is already verified.",
+    "success_events": [
+      {"type": "puzzle_solved", "subject_id": "r3"},
+      {"type": "protocol_verified", "subject_id": "r3"}
+    ]
+  },
+  "hints": [
+    "Each section of the facility preserves one keyword.",
+    "Review the first room's memo, the power room diagnostics and the plate here.",
+    "Use the keywords in room order: Awakening, Power, Core."
+  ],
+  "knowledge": [
+    {"id": "room_03.entered", "text": "The player has entered the AI Core.", "when": {"always": true}},
+    {"id": "object.r3_core_screen.inspected", "text": "The player has inspected the core display.", "when": {"inspected": "r3_core_screen"}},
+    {"id": "journal.r3_protocol_keyword.found", "text": "The player has read the keyword on the manufacturer plate.", "when": {"journal": "r3_protocol_keyword"}},
+    {"id": "object.r3_shutdown_port.inspected", "text": "The player has inspected the isolation port and knows that shutting down the core requires an isolation fuse.", "when": {"inspected": "r3_shutdown_port"}},
+    {"id": "puzzle.r3.solved", "text": "The emergency protocol is verified and the player can choose an ending at the emergency exit.", "when": {"puzzle": "r3"}}
+  ],
+  "mock_chat": {
+    "default": "Doctor Victor response placeholder. Explore the core room and inspect its objects.",
+    "by_fact": [
+      {"fact": "puzzle.r3.solved", "text": "Doctor Victor response placeholder. The emergency protocol is verified."},
+      {"fact": "journal.r3_protocol_keyword.found", "text": "Doctor Victor response placeholder. You have read the manufacturer plate."},
+      {"fact": "object.r3_shutdown_port.inspected", "text": "Doctor Victor response placeholder. You have inspected the isolation port."}
+    ]
+  }
+}

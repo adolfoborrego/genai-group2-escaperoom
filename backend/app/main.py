@@ -1,4 +1,4 @@
-"""FastAPI entry point for the Room 1 MVP."""
+"""FastAPI entry point for the game backend."""
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,12 +7,14 @@ from fastapi.responses import JSONResponse
 from backend.app.ai.service import DoctorVictorService
 from backend.app.ai.settings import AISettings
 from backend.app.api.routes import router
+from backend.app.content.loader import load_content
 from backend.app.game.engine import GameError
 from backend.app.storage.memory import InMemorySessionStore
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="AI Containment — Room 1 MVP", version="0.1.0")
+    load_content()  # invalid content stops the application here
+    app = FastAPI(title="AI Containment", version="0.2.0")
     app.state.sessions = InMemorySessionStore()
     settings = AISettings.from_env()
     app.state.doctor_victor = DoctorVictorService(settings.make_provider(), "mock" if settings.provider == "mock" else "live")

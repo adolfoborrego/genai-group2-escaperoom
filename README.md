@@ -1,10 +1,12 @@
-# AI Containment — Room 1 MVP
+# AI Containment
 
-This repository contains a playable desktop browser vertical slice of **The Awakening Chamber**. Explore the room, collect the security card and handover memo, read the shift logs, and unlock the door with the GDD's four-digit PIN. Doctor Victor has a configurable dialogue service; the default provider is a deterministic mock. Room 2, Room 3, endings, and final media are outside this MVP.
+AI Containment is a single-player, 2D point-and-click escape room for desktop browsers, built with React + TypeScript and Python + FastAPI. The player explores three rooms (**The Awakening Chamber**, **The Power Control Room**, and **The AI Core**), solves one puzzle in each, and chooses one of three endings. Rooms whose entry gate is open can be revisited from the map.
+
+Doctor Victor is the conversational character. By default a deterministic mock provider answers for him, so playing needs no API key and no external service. The backend game engine alone decides inventory, puzzle results, room access, hints, and endings; chat cannot change them.
 
 ## Run locally
 
-Use two terminals from the repository root. Python 3.12+ and Node.js 20.19+ or 22.12+ are recommended.
+Use two terminals, both starting at the repository root. Python 3.12+ and Node.js 20.19+ or 22.12+ are recommended. The current code was checked on Windows with Python 3.15 and Node.js 22.23.5.
 
 Backend:
 
@@ -14,7 +16,7 @@ python -m venv .venv
 .venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-If your terminal is already in `backend/` with `backend/.venv` activated, run this instead:
+If your terminal is already in `backend/` with a virtual environment activated, run this instead:
 
 ```powershell
 uvicorn backend.app.main:app --app-dir .. --host 127.0.0.1 --port 8000
@@ -26,11 +28,42 @@ Frontend:
 
 ```powershell
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173`. Vite forwards `/api` requests to the local FastAPI server. The browser uses `frontend/public/asset-manifest.json`; null asset paths render labeled placeholders. No API key is needed.
+`npm ci` installs the exact versions in `frontend/package-lock.json`. Open `http://localhost:5173`. Vite forwards `/api` requests to the local FastAPI server. The API health endpoint is `http://127.0.0.1:8000/health`, and FastAPI serves its OpenAPI page at `http://127.0.0.1:8000/docs`.
+
+## Verify
+
+From the repository root, after the installation above:
+
+```powershell
+.venv\Scripts\python.exe -m pytest backend\tests -q
+npm --prefix frontend run build
+```
+
+On the machine described above, the test suite passes on Python 3.15 and the frontend builds with Node.js 22.23.5. The tests need no provider key. Detailed results and known gaps are in the [test report](docs/test-report.md).
+
+## Edit story content
+
+Text lives in versioned files, separate from the game rules:
+
+| File | Content | When an edit takes effect |
+|---|---|---|
+| `backend/app/content/room_01.json`, `room_02.json`, `room_03.json` | Room, object, item, document, puzzle and hint text; the facts Doctor Victor may know; mock chat lines | Backend restart |
+| `backend/app/content/endings.json` | Ending choices and ending text | Backend restart |
+| `backend/app/content/narrative.json` | Doctor Victor's event lines, fallback and hint replies | Backend restart |
+| `backend/app/content/doctor_victor/*.json` | Doctor Victor's character configuration (currently placeholders) | Next chat message |
+| `prompts/doctor-victor/v1/system.md` | Prompt template | Next chat message |
+
+- Change text values only. IDs, `answer`, `options`, conditions (`when`, `requires`, `enabled_when`), entry gates, and event fields are game rules.
+- The backend validates and caches the room, ending, narrative, and asset-manifest files. Invalid content, such as a missing reference, a hint count other than three, or a puzzle answer in text that must not reveal it, stops startup with a `ContentError` naming the problem. Restart the backend after editing these files, then run the tests.
+- The loader does not check the `doctor_victor/` files or the prompt. Keep the JSON valid, `character_id` as `doctor_victor`, and each `{{token}}` in the template exactly once; otherwise chat other than hint requests uses the fallback reply. The mock provider takes its lines from the room files, so changing the character configuration or the prompt wording does not change mock replies.
+- Hints and some puzzle texts are verbatim from the GDD; the [three-room contract](docs/three-room-contract.md) lists them and describes every field. Keep `"status": "draft"` until the team approves a text.
+- `backend/app/content/asset-manifest.json` and `frontend/public/asset-manifest.json` must stay identical.
+
+Record prompt changes with the prompt version, provider, model, dataset version, and observed result. The fixed evaluation cases and log template are in `prompts/experiments/`.
 
 ## Doctor Victor provider
 
@@ -43,28 +76,25 @@ $env:DOCTOR_VICTOR_API_URL = 'https://<provider-host>/<chat-completions-path>'
 $env:DOCTOR_VICTOR_API_KEY = '<secret-from-your-provider>'
 ```
 
-Optional bounds are `DOCTOR_VICTOR_TIMEOUT_SECONDS` (default `5`, accepted `0.1` to `30`) and `DOCTOR_VICTOR_MAX_OUTPUT_TOKENS` (default `160`, accepted `32` to `512`). The backend sends a system prompt, the player's message, and requests a JSON object containing a `dialogue` string. The provider URL must be HTTPS or a loopback HTTP address. Keep the key in your local environment; do not commit it. Incomplete live configuration stops backend startup with a configuration error; service errors, timeouts, or invalid output during play produce a neutral fallback response.
+Optional bounds are `DOCTOR_VICTOR_TIMEOUT_SECONDS` (default `5`, accepted `0.1` to `30`) and `DOCTOR_VICTOR_MAX_OUTPUT_TOKENS` (default `160`, accepted `32` to `512`). The provider URL must use HTTPS, or HTTP on `localhost` or `127.0.0.1` with an explicit port. Keep the key in your local environment; do not commit it. Incomplete live configuration stops backend startup with a configuration error.
 
-Edit the neutral character files in `backend/app/content/doctor_victor/` and the versioned prompt in `prompts/doctor-victor/v1/system.md` as approved content becomes available. The fixed evaluation cases and experiment log template are in `prompts/experiments/`. Prompt changes should be recorded with the prompt version, provider, model, dataset version, and observed result. Room facts are projected by the backend; character configuration and prompt text cannot change game rules.
-
-## Verify
-
-From the repository root:
-
-```powershell
-.venv\Scripts\python.exe -m pytest backend\tests -q
-npm --prefix frontend run build
-```
-
-The API health endpoint is `http://127.0.0.1:8000/health`, and FastAPI exposes its OpenAPI page at `/docs`.
+The backend sends the rendered system prompt, which includes recent chat history, and the player's message, and requests a JSON object containing only a `dialogue` string. The prompt's game facts are limited to what the player has discovered; the backend does not add puzzle answers, undiscovered keywords, or unapproved hints. Service errors, timeouts, and replies rejected by output validation produce a neutral fallback line, and the game continues.
 
 ## Current boundaries
 
-- The backend owns game state. Incorrect PINs do not unlock the door; the security card is required before terminal use or submission.
-- Unlocking the Room 1 door completes this vertical slice. Moving to `room_02` returns `409 ROOM_NOT_IMPLEMENTED`; the frontend shows an unlocked-exit message instead of entering another room.
-- Sessions live in process memory and disappear when the backend restarts. Reset retains the current game ID and clears Room 1 progress.
-- `/ending` and the other rooms are not implemented. Chat cannot change inventory, puzzle state, or door access. The dedicated hint action advances one server-approved level at a time.
-- Live provider quality and creative consistency require evaluation with the team's chosen model. No provider key or final character voice, biography, and story have been supplied.
-- Pydantic body validation uses FastAPI's `422`; engine answer-format errors use `400`. The full three-room target contracts remain in [docs/api-contracts.md](docs/api-contracts.md).
+- Sessions live in the memory of one backend process and are lost when it restarts. Reloading the page starts a new game. Reset keeps the game ID and clears progress and chat memory.
+- After an ending, the game rejects chat, hints, and further actions with `409 GAME_COMPLETED`; only reset is accepted.
+- Only the hint control raises the hint level. Chat can repeat a hint already approved for the current room.
+- Story copy is draft. Doctor Victor's character and event lines are placeholders, and three optional documents are draft lore. All of this, and decisions D09–D16, await team approval.
+- The proposed trust system is not implemented.
+- There is no art or audio yet. Asset paths in the manifest are empty, so the interface shows labeled placeholders. The music prompts in `prompts/music/` are untested.
+- No live provider has been evaluated, so its dialogue quality and consistency are unknown.
 
-For architecture and team boundaries, see [docs/technical-architecture.md](docs/technical-architecture.md) and [AGENTS.md](AGENTS.md).
+## Documentation
+
+- [Three-room contract](docs/three-room-contract.md): what the code does; it takes precedence over earlier proposals.
+- [Decisions](docs/decisions.md): accepted, pending, and open decisions.
+- [Test report](docs/test-report.md): verification results.
+- [Technical architecture](docs/technical-architecture.md) and [module boundaries](docs/module-boundaries.md).
+- [Game design document](docs/game-design.md): original design, kept for reference; it contains puzzle solutions and superseded character content.
+- [Repository rules](AGENTS.md).

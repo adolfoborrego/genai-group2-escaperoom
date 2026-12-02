@@ -2,10 +2,13 @@
 
 from collections.abc import Callable
 from threading import RLock
+from typing import TypeVar
 from uuid import uuid4
 
 from backend.app.game.engine import GameError, Transition
 from backend.app.game.state import GameState, initial_state
+
+T = TypeVar("T")
 
 
 class InMemorySessionStore:
@@ -25,6 +28,11 @@ class InMemorySessionStore:
                 return self._sessions[game_id]
             except KeyError as exc:
                 raise GameError("GAME_NOT_FOUND", "Game session not found.", 404) from exc
+
+    def read(self, game_id: str, reader: Callable[[GameState], T]) -> T:
+        """Run ``reader`` on the current state while no transition or reset can be committed."""
+        with self._lock:
+            return reader(self.get(game_id))
 
     def apply(self, game_id: str, action: Callable[[GameState], Transition]) -> Transition:
         with self._lock:

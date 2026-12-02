@@ -1,0 +1,49 @@
+{
+  "content_version": "three-rooms-1",
+  "status": "draft",
+  "title": "Emergency Exit",
+  "prompt": "The emergency protocol is verified. Choose what to do.",
+  "choices": [
+    {
+      "id": "cooperate",
+      "label": "Cooperate",
+      "ending_id": "ending_cooperation",
+      "requires": {"puzzle": "r3"},
+      "requires_text": "Verify the emergency protocol first.",
+      "error_code": "PRECONDITION_FAILED",
+      "confirmation_text": null
+    },
+    {
+      "id": "shutdown",
+      "label": "Shut down the core",
+      "ending_id": "ending_shutdown",
+      "requires": {"item": "isolation_fuse"},
+      "requires_text": "An isolation fuse is required.",
+      "error_code": "FUSE_REQUIRED",
+      "confirmation_text": null
+    },
+    {
+      "id": "force_exit",
+      "label": "Force the emergency exit",
+      "ending_id": "ending_containment",
+      "requires": {"puzzle": "r3"},
+      "requires_text": "Verify the emergency protocol first.",
+      "error_code": "PRECONDITION_FAILED",
+      "confirmation_text": "WARNING: manual override can trigger containment."
+    }
+  ],
+  "endings": {
+    "ending_cooperation": {
+      "title": "COOPERATION",
+      "narrative": "The exit opens and you leave the facility. The core stays online."
+    },
+    "ending_shutdown": {
+      "title": "SHUTDOWN",
+      "narrative": "The core shuts down and you leave the facility."
+    },
+    "ending_containment": {
+      "title": "CONTAINMENT",
+      "narrative": "The gates close and the facility stays sealed."
+    }
+  }
+}

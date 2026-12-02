@@ -2,6 +2,8 @@
 
 Status: proposed v1 implementation contract, pending the decisions in [integration checklist](integration-checklist.md). This document defines server-owned data; [API contracts](api-contracts.md) define the smaller public projection. Read the preserved [GDD](game-design.md) for puzzle details and [decisions](decisions.md) for character supersession. All IDs and examples here are candidates from the GDD until the team freezes content IDs.
 
+Three-room update (D09, team review pending): [three-room-contract](three-room-contract.md) takes precedence where it differs; it defines the implemented content schema and leaves `GameState` fields unchanged.
+
 ## Canonical `GameState`
 
 Only the backend stores and mutates this object. Sets are shown as JSON arrays with unique IDs. `puzzles` and `attempts` use the fixed puzzle IDs `r1`, `r2`, `r3`; `hint_levels` uses the fixed room IDs. Events and journal entries are append-only within one session. Conversation memory is stored separately by the AI service and is **not** a source of game progress.

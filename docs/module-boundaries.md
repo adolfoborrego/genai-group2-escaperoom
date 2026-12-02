@@ -2,6 +2,8 @@
 
 Status: proposed v1 interface map. [Game-state-schema](game-state-schema.md) defines authoritative and content data; [API contracts](api-contracts.md) defines the public HTTP surface; [integration checklist](integration-checklist.md) lists freeze criteria. Module ownership follows [development-roadmap](development-roadmap.md). These contracts let teams work against fixtures before implementations exist.
 
+Three-room update (D09, team review pending): [three-room-contract](three-room-contract.md) takes precedence where it differs; it defines the implemented AI context, output policy and event-line binding.
+
 ## Ownership and direction of calls
 
 | Module | Owns | Consumes | Must not do |

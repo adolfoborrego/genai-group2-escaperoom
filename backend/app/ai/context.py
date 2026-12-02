@@ -1,9 +1,18 @@
-"""Explicit, read-only projection of Room 1 facts for Doctor Victor."""
+"""Explicit, read-only projection of discovered facts for Doctor Victor."""
 
 from dataclasses import dataclass
 
-from backend.app.content.loader import room_one
+from backend.app.content.loader import GameContent
+from backend.app.game.conditions import holds
 from backend.app.game.state import GameState
+
+
+# Ending events are absent: chat is rejected after an ending.
+CONTEXT_EVENTS = frozenset({
+    "game_started", "hotspot_inspected", "item_collected", "puzzle_failed", "puzzle_solved",
+    "door_unlocked", "room_entered", "hint_requested", "protocol_verified",
+})
+MAX_EVENTS = 8
 
 
 @dataclass(frozen=True)
@@ -26,33 +35,28 @@ class AuthorizedCharacterContext:
     ending_id: None = None
 
 
-def authorized_context(state: GameState) -> AuthorizedCharacterContext:
+def _approved_hint(state: GameState, content: GameContent) -> ApprovedHint | None:
+    room = content.room(state.current_room)
+    level = state.hint_levels[state.current_room]
+    if not level:
+        return None
+    return ApprovedHint(state.current_room, level, (f"hint.{room['puzzle']['id']}.{level}",), room["hints"][level - 1])
+
+
+def authorized_context(state: GameState, content: GameContent) -> AuthorizedCharacterContext:
     """Never send a GameState, private content, or client claims to a provider."""
-    facts = ["room_01.entered"]
-    descriptions = ["The player is in the Awakening Chamber."]
-    if "security_card" in state.inventory:
-        facts.append("item.security_card.collected")
-        descriptions.append("The player has collected a security card.")
-    if "memo_orion" in state.inventory:
-        facts.append("item.memo_orion.collected")
-        descriptions.append("The player has collected a handover memo.")
-    if "r1_shift_board" in state.inspected_hotspots:
-        facts.append("object.r1_shift_board.inspected")
-        descriptions.append("The player has inspected the shift log board.")
-    if state.puzzles["r1"]:
-        facts.append("puzzle.r1.solved")
-        descriptions.append("The Room 1 puzzle is solved and the security door is unlocked.")
-    allowed_events = {
-        "game_started", "hotspot_inspected", "item_collected", "puzzle_failed",
-        "puzzle_solved", "door_unlocked", "hint_requested",
-    }
-    event_ids = tuple(
-        event.narrative_key for event in state.events
-        if event.room_id == "room_01" and event.type in allowed_events
-    )[-8:]
-    level = state.hint_levels["room_01"]
-    approved_hint = ApprovedHint("room_01", level, (f"hint.r1.{level}",), room_one()["hints"][level - 1]) if level else None
+    facts = [
+        fact
+        for room_id, room in content.rooms.items() if room_id in state.visited_rooms
+        for fact in room["knowledge"] if holds(fact["when"], state)
+    ]
+    events = [event.narrative_key for event in state.events if event.type in CONTEXT_EVENTS]
     return AuthorizedCharacterContext(
-        "doctor_victor", state.current_room, "room.01.objective",
-        tuple(facts), tuple(descriptions), event_ids, approved_hint,
+        character_id="doctor_victor",
+        room_id=state.current_room,
+        current_objective_key=f"{state.current_room.replace('_', '.')}.objective",
+        observed_fact_ids=tuple(fact["id"] for fact in facts),
+        allowed_game_facts=tuple(fact["text"] for fact in facts),
+        recent_event_ids=tuple(events[-MAX_EVENTS:]),
+        approved_hint=_approved_hint(state, content),
     )
