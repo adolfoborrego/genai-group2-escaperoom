@@ -1,0 +1,18 @@
+# Fifteen-minute presentation outline
+
+**Status:** rehearsal outline, prepared 2026-12-02. Presenter names and individual contributions are **unassigned in the repository**. Fill them only from team records. This follows the time split proposed by [GDD §15](game-design.md) while using Doctor Victor and current implementation evidence.
+
+| Time | Segment | Show and say | Evidence / guardrail |
+|---|---|---|---|
+| 0:00–2:00 | Game concept | Three-room desktop point-and-click escape game; deterministic clues, progressive hints, three ending choices. Show the room flow. | Use the [current three-room contract](three-room-contract.md). The legacy GDD's earlier character details do not define Doctor Victor. |
+| 2:00–4:00 | Architecture | React scene/UI → FastAPI routes → authoritative game engine/state; separate content files and Doctor Victor context/provider boundary. Explain that chat cannot change inventory, doors, puzzles, hints, or endings. | [Technical architecture](technical-architecture.md), [implementation contract](three-room-contract.md), and a public API response. |
+| 4:00–8:00 | GenAI design and evaluation | Show Doctor Victor prompt `v1` sections, authorized context, three server-approved hint levels, mock/fallback and output validation. Show the nine-case evaluation dataset. State clearly what has been run: backend mock/security tests. | [Prompt evaluation report](prompt-evaluation-report.md). **Do not present the log template as completed experiments or claim a live-model comparison.** If the team completes real runs before presentation, use actual outputs/scores with model/settings and identify that later evidence. |
+| 8:00–13:00 | Live gameplay demo | Use mock mode. Start Room 1, use the memo and board to solve the PIN; Room 2, inspect manual and solve relays; inspect diagnostics for `ECHO`; Room 3, inspect the plate, validate the keywords, and show one ending. Explain that the other two endings, including fuse recovery, are covered by tests. | Rehearse on the presentation machine. Keep a safe checkout path without `&` or the verified direct Node launch commands. Use [README](../README.md) and [delivery checklist](delivery-checklist.md). Do not rely on an external API. |
+| 13:00–15:00 | Verification and limits | Report the current 281 passing backend tests and 39-module frontend build, then show the main open items: live provider evaluation, named team/tool contributions, final creative assets, process-local sessions and limited browser/accessibility coverage. End with the next evidence needed. | [Final audit](final-audit.md), [historical browser report](test-report.md). Say that all three browser endings were recorded on 2026-11-25 and not replayed in the 2026-12-02 audit. |
+
+## Demo rehearsal and fallback
+
+1. Assign speakers and a timekeeper from the actual team. Rehearse the full route to one ending within five minutes; keep the answer sequence in presenter notes, not on the player screen.
+2. Before presenting, check the backend health endpoint, start a new mock session, and confirm the frontend launches at the chosen checkout path. Keep the three other ending paths as test evidence, not as an unperformed live demo claim.
+3. If network or live LLM fails, keep `DOCTOR_VICTOR_PROVIDER=mock`. If the browser fails, use only a previously captured, labeled demo artifact if the team has actually made one; none was verified for this audit.
+4. Reserve a slide or speaker note for actual GenAI tools, named contributors, generated assets and prompt results **only after** the team supplies evidence. The current repository supports a method and limitation slide, not a results comparison slide.
