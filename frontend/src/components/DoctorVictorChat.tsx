@@ -32,9 +32,9 @@ export default function DoctorVictorChat({ lines, busy, mode, onSend }: Props) {
     <section className="card chat-card" aria-labelledby="chat-title">
       <div className="card-heading">
         <h2 id="chat-title">Doctor Victor</h2>
-        <span className="mode-tag">{mode === 'live' ? 'LLM response' : mode === 'fallback' ? 'Service fallback' : mode === 'mock' ? 'Mock response' : 'Ready to chat'}</span>
+        <span className="mode-tag">{mode === 'fallback' ? 'Connection limited' : mode ? 'Channel active' : 'Channel ready'}</span>
       </div>
-      <p className="muted chat-note">Doctor Victor can discuss what you have discovered so far. Chat cannot change game progress; hints follow the server-approved sequence.</p>
+      <p className="muted chat-note">Ask about what you have discovered. Request clues through the hint channel above.</p>
       <div ref={logRef} className="chat-log" tabIndex={0} role="log" aria-live="polite" aria-label="Conversation">
         {lines.length === 0 ? <p className="muted">No messages yet.</p> : lines.map((line) => (
           <p className={`chat-line ${line.speaker === 'player' ? 'player' : 'character'}`} key={line.id}>

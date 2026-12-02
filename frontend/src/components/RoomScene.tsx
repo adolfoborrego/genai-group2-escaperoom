@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { placeHotspots } from '../rooms/roomLayouts'
+import SceneBackdrop from './SceneBackdrop'
 import type { AssetManifest, HotspotView, Scene } from '../types/game'
 
 interface Props {
@@ -38,12 +39,7 @@ export default function RoomScene({ scene, manifest, selectedId, busy, onSelect 
           path={background?.path}
           alt={background?.alt_text || `${scene.name} scene`}
           className="scene-background"
-          fallback={(
-            <>
-              <div className="scene-grid" aria-hidden="true" />
-              <span className="scene-placeholder" aria-hidden="true">{background?.placeholder_label || scene.name}</span>
-            </>
-          )}
+          fallback={<SceneBackdrop roomId={scene.room_id} />}
         />
         {scene.hotspots.map((hotspot) => {
           const asset = hotspot.asset_id ? manifest?.assets[hotspot.asset_id] : undefined

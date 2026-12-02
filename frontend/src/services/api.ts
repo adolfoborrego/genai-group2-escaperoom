@@ -32,12 +32,15 @@ async function request<T>(path: string, method: 'GET' | 'POST', body?: object): 
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
-    throw new GameApiError('Cannot reach the game server. Check that the backend is running.', 'NETWORK_ERROR', 0)
+    throw new GameApiError('Cannot reach the game service. Please try again.', 'NETWORK_ERROR', 0)
   }
   let data: unknown
   try {
     data = await response.json()
   } catch {
+    if (!response.ok && response.status >= 500) {
+      throw new GameApiError('Game service unavailable. Please try again in a moment.', 'SERVICE_UNAVAILABLE', response.status)
+    }
     throw new GameApiError('The game server returned an unreadable response.', 'BAD_RESPONSE', response.status)
   }
   if (!response.ok) {

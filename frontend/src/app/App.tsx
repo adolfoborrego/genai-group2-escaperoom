@@ -6,6 +6,7 @@ import InventoryPanel from '../components/InventoryPanel'
 import PuzzleModal from '../components/PuzzleModal'
 import RoomMap from '../components/RoomMap'
 import RoomScene from '../components/RoomScene'
+import SettingsModal from '../components/SettingsModal'
 import { GameApiError, gameApi, loadAssetManifest } from '../services/api'
 import type {
   AssetManifest,
@@ -41,6 +42,8 @@ export default function App() {
   const [chatMode, setChatMode] = useState<'mock' | 'live' | 'fallback' | null>(null)
   const [endingLines, setEndingLines] = useState<CharacterLine[]>([])
   const [session, setSession] = useState(0)
+  const [commsOpen, setCommsOpen] = useState(true)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const actionInFlight = useRef(false)
   const nextLineId = useRef(0)
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -243,12 +246,10 @@ export default function App() {
     })
   }
 
-  if (loading) return <main className="startup"><p role="status">Starting the game…</p></main>
+  if (loading) return <main className="startup"><div className="startup-content"><span className="eyebrow">AI Containment / Facility access</span><h1>AI Containment</h1><p role="status">Establishing session…</p></div></main>
   if (!view) return (
     <main className="startup">
-      <h1>AI Containment</h1>
-      <p role="alert">{error || 'Could not start the game.'}</p>
-      <button type="button" className="primary-button" onClick={() => void startGame()}>Try again</button>
+      <div className="startup-content"><span className="eyebrow">AI Containment / Connection unavailable</span><h1>Session interrupted</h1><p role="alert">{error || 'Could not start the game.'}</p><button type="button" className="primary-button" onClick={() => void startGame()}>Try again</button></div>
     </main>
   )
   if (view.state.status === 'completed') return (
@@ -260,23 +261,14 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div>
-          <span className="eyebrow">AI Containment</span>
-          <h1 ref={headingRef} tabIndex={-1}>{scene.name}</h1>
-        </div>
-        <button type="button" className="secondary-button" onClick={resetGame} aria-disabled={busy || chatBusy}>Reset game</button>
+        <div className="brand-lockup"><span className="brand-mark" aria-hidden="true">AI</span><div><span className="eyebrow">AI Containment / Facility access</span><h1 ref={headingRef} tabIndex={-1}>{scene.name}</h1></div></div>
+        <div className="header-controls"><span className="header-status"><span className="status-light" /> Session active</span><button type="button" className="secondary-button compact-button" onClick={() => setSettingsOpen(true)}>Settings</button><button type="button" className="secondary-button compact-button comms-toggle" onClick={() => setCommsOpen((open) => !open)} aria-expanded={commsOpen} aria-controls="comms-panel">{commsOpen ? 'Hide comms' : 'Open comms'}</button></div>
       </header>
 
-      <main className="game-grid">
+      <main className={`game-grid ${commsOpen ? '' : 'comms-collapsed'}`}>
         <div className="main-column">
-          <section className="objective-card" aria-label="Current objective">
-            <span className="eyebrow">Current objective</span>
-            <p>{state.objective}</p>
-            <span className={`door-status ${scene.status.complete ? 'open' : ''}`}>{scene.status.text}</span>
-          </section>
-
           <RoomMap rooms={scene.map} busy={busy} onMove={moveTo} />
-
+          <section className="objective-card" aria-label="Current objective"><div><span className="eyebrow">Current objective</span><p>{state.objective}</p></div><span className={`door-status ${scene.status.complete ? 'open' : ''}`}>{scene.status.text}</span></section>
           <RoomScene scene={scene} manifest={manifest} selectedId={selectedId} busy={busy} onSelect={selectHotspot} />
 
           <div className="response-row">
@@ -284,7 +276,7 @@ export default function App() {
               {busy ? 'Working…' : error ? <span className="error-text">{error}</span> : feedback || `Explore the labeled objects in ${scene.name}.`}
             </div>
 
-            <section className="card action-card" aria-labelledby="action-title">
+            <section className="action-card" aria-labelledby="action-title">
               <div className="card-heading"><h2 id="action-title">Selected object</h2></div>
               {!selected ? <p className="muted">Select a hotspot in the scene.</p> : (
                 <>
@@ -311,17 +303,18 @@ export default function App() {
           </div>
         </div>
 
-        <aside className="side-column" aria-label="Game panels">
-          <div className="card hint-card">
+        <aside className="side-column" id="comms-panel" aria-label="Doctor Victor communications" hidden={!commsOpen}>
+          <div className="hint-card">
             <div className="card-heading"><h2>Hint</h2><span className="count">{state.hint_level}/3</span></div>
-            <p className="muted">Hints follow the server-approved sequence.</p>
             {state.hint_text && <p className="hint-text">{state.hint_text}</p>}
             <button type="button" className="secondary-button" onClick={requestHint} aria-disabled={busy}>Ask for a hint</button>
           </div>
-          <InventoryPanel inventory={state.inventory} journal={state.journal_entries} />
           <DoctorVictorChat key={session} lines={chatLines} busy={chatBusy} mode={chatMode} onSend={sendChat} />
         </aside>
+        <InventoryPanel inventory={state.inventory} journal={state.journal_entries} />
       </main>
+
+      {settingsOpen && <SettingsModal busy={busy || chatBusy} onClose={() => setSettingsOpen(false)} onReset={() => { setSettingsOpen(false); resetGame() }} />}
 
       {interaction?.kind === 'puzzle' && (
         <PuzzleModal
