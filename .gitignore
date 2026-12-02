@@ -12,3 +12,7 @@ __pycache__/
 !.env.example
 .playwright-cli/
 output/playwright/
+
+# Local-only token-auth Git scripts
+/git-pull.ps1
+/git-push.ps1
