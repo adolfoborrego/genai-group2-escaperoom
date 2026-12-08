@@ -2,7 +2,7 @@ import type { RoomId } from '../types/game'
 
 /** Replaceable vector scenery. Hotspots and scenery share the same 1600 × 900 plane. */
 export default function SceneBackdrop({ roomId }: { roomId: RoomId }) {
-  return <svg className="scene-backdrop" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Placeholder facility room illustration">
+  return <svg className="scene-backdrop" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Placeholder facility room illustration">
     <defs>
       <linearGradient id="wall" x2="0" y2="1"><stop stopColor="#172830"/><stop offset="1" stopColor="#0c161d"/></linearGradient>
       <linearGradient id="floor" x2="0" y2="1"><stop stopColor="#14242c"/><stop offset="1" stopColor="#080e13"/></linearGradient>

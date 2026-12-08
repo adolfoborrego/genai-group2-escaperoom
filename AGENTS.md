@@ -44,7 +44,7 @@ Project workflows live in `.agents/skills/`. Load the relevant skill for the ass
 | Agent | Primary skills |
 |---|---|
 | `game-architect` | `game-design`, `game-state-management`, `project-documentation` |
-| `frontend-developer` | `react-game-ui`, `game-testing` |
+| `frontend-developer` | `react-game-ui`, `asset-driven-game-ui`, `game-visual-qa`, `game-testing` |
 | `backend-developer` | `fastapi-game-backend`, `game-state-management`, `puzzle-development`, `game-testing` |
 | `llm-engineer` | `llm-character-integration`, `game-testing` |
 | `prompt-engineer` | `prompt-engineering`, `llm-character-integration` |

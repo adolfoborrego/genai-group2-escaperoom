@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { PuzzleInteraction } from '../types/game'
+import Icon from '../ui/Icon'
 import { useDialog } from './useDialog'
 
 interface Props {
@@ -55,14 +56,14 @@ export default function PuzzleModal({ interaction, busy, notice, onClose, onSubm
 
   return (
     <div className="modal-backdrop" role="presentation">
-      <section ref={dialogRef} className="modal" role="dialog" aria-modal="true" aria-labelledby="puzzle-title" aria-describedby="puzzle-prompt">
-        <div className="card-heading">
-          <h2 id="puzzle-title">{interaction.title}</h2>
-          <button type="button" className="icon-button" onClick={close} aria-disabled={busy} aria-label="Close puzzle">×</button>
+      <section ref={dialogRef} className={`modal puzzle-modal puzzle-${interaction.input_kind}`} role="dialog" aria-modal="true" aria-labelledby="puzzle-title" aria-describedby="puzzle-prompt">
+        <div className="modal-heading">
+          <div><span className="eyebrow">Terminal access</span><h2 id="puzzle-title">{interaction.title}</h2></div>
+          <button type="button" className="icon-button" onClick={close} aria-disabled={busy} aria-label="Close puzzle"><Icon name="close" /></button>
         </div>
         <p id="puzzle-prompt">{interaction.prompt}</p>
-        {interaction.warning && <p className="modal-warning">{interaction.warning}</p>}
-        {notice && <p className="puzzle-notice" role="status">{notice}</p>}
+        {interaction.warning && <p className="modal-warning"><Icon name="warning" size={16} />{interaction.warning}</p>}
+        {notice && <p className="puzzle-notice" role="status"><Icon name="info" size={16} />{notice}</p>}
         <form onSubmit={(event) => void submit(event)}>
           {isSequence ? (
             <>

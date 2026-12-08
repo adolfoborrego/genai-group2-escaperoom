@@ -21,6 +21,11 @@
     "object.r3_emergency_terminal": {"kind": "image", "path": "/assets/icons/object.r3_emergency_terminal.svg", "placeholder_label": "Emergency Protocol Terminal", "alt_text": "Emergency terminal for three protocol keywords"},
     "object.r3_manufacturer_plate": {"kind": "image", "path": "/assets/icons/object.r3_manufacturer_plate.svg", "placeholder_label": "Manufacturer Plate", "alt_text": "Engraved manufacturer plate"},
     "object.r3_exit": {"kind": "image", "path": "/assets/icons/object.r3_exit.svg", "placeholder_label": "Emergency Exit", "alt_text": "Armored emergency exit"},
-    "object.r3_shutdown_port": {"kind": "image", "path": "/assets/icons/object.r3_shutdown_port.svg", "placeholder_label": "Isolation Port", "alt_text": "Port for an isolation fuse"}
+    "object.r3_shutdown_port": {"kind": "image", "path": "/assets/icons/object.r3_shutdown_port.svg", "placeholder_label": "Isolation Port", "alt_text": "Port for an isolation fuse"},
+    "audio.room_01.ambient": {"kind": "audio", "path": "/assets/audio/room_01.mp3", "placeholder_label": "Room 1 background music", "alt_text": "Background music for The Awakening Chamber"},
+    "audio.room_02.ambient": {"kind": "audio", "path": "/assets/audio/room_02.mp3", "placeholder_label": "Room 2 background music", "alt_text": "Background music for The Power Control Room"},
+    "audio.room_02.fuse": {"kind": "audio", "path": "/assets/audio/room_02_fuse.mp3", "placeholder_label": "Isolation fuse cue", "alt_text": "Tense music after the isolation fuse is taken"},
+    "audio.room_03.ambient": {"kind": "audio", "path": "/assets/audio/room_03.mp3", "placeholder_label": "Room 3 background music", "alt_text": "Background music for The AI Core"},
+    "audio.room_03.decision": {"kind": "audio", "path": "/assets/audio/room_03_decision.mp3", "placeholder_label": "Final decision music", "alt_text": "Music for the final decision"}
   }
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { EndingChoiceId, EndingChoiceInteraction, EndingChoiceView } from '../types/game'
+import Icon from '../ui/Icon'
 import { useDialog } from './useDialog'
 
 interface Props {
@@ -46,16 +47,16 @@ export default function EndingChoiceModal({ interaction, choices, busy, notice, 
 
   return (
     <div className="modal-backdrop" role="presentation">
-      <section ref={dialogRef} className="modal" role="dialog" aria-modal="true" aria-labelledby="ending-choice-title" aria-describedby="ending-choice-prompt">
-        <div className="card-heading">
-          <h2 id="ending-choice-title">{interaction.title}</h2>
-          <button type="button" className="icon-button" onClick={close} aria-disabled={busy} aria-label="Close decision">×</button>
+      <section ref={dialogRef} className="modal decision-modal" role="dialog" aria-modal="true" aria-labelledby="ending-choice-title" aria-describedby="ending-choice-prompt">
+        <div className="modal-heading">
+          <div><span className="eyebrow">Final decision</span><h2 id="ending-choice-title">{interaction.title}</h2></div>
+          <button type="button" className="icon-button" onClick={close} aria-disabled={busy} aria-label="Close decision"><Icon name="close" /></button>
         </div>
         <p id="ending-choice-prompt">{interaction.prompt}</p>
         {notice && <p className="puzzle-notice" role="alert">{notice}</p>}
         {confirming ? (
           <>
-            <p className="modal-warning" role="alert">{confirming.confirmation_text || `Confirm your choice: ${confirming.label}`}</p>
+            <p className="modal-warning" role="alert"><Icon name="warning" size={16} />{confirming.confirmation_text || `Confirm your choice: ${confirming.label}`}</p>
             <div className="modal-actions">
               <button ref={backRef} type="button" className="secondary-button" onClick={() => { if (!busy) setConfirmingId(null) }} aria-disabled={busy}>Go back</button>
               <button type="button" className="danger-button" onClick={() => void choose(confirming, true)} aria-disabled={busy}>
@@ -83,7 +84,8 @@ export default function EndingChoiceModal({ interaction, choices, busy, notice, 
                       aria-disabled={busy}
                       aria-describedby={note ? `choice-note-${choice.id}` : undefined}
                     >
-                      {choice.label}
+                      <span>{choice.label}</span>
+                      <Icon name="chevron" size={16} />
                     </button>
                     {note && <span className="choice-note" id={`choice-note-${choice.id}`}>{note}</span>}
                   </li>

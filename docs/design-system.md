@@ -1,109 +1,130 @@
 # AI Containment visual design system
 
-Status: implementation guide for the frontend redesign. This describes presentation only. The [technical architecture](technical-architecture.md), [API contracts](api-contracts.md), and [GDD](game-design.md) remain the sources for game rules and content. Historical character art and dialogue in the GDD are not visual requirements for Doctor Victor.
+Status: implemented on 2026-12-05 (decision D18). This document covers presentation only. The [technical architecture](technical-architecture.md), [API contracts](api-contracts.md) and [GDD](game-design.md) remain the sources for game rules and content. Every value below is taken from the real assets listed in the [asset inventory](asset-inventory.md); change it there first, then here.
 
-## Direction and hierarchy
+## Direction
 
-Present the game as a controlled view into a research facility: dark architectural planes, legible instrument labels, and restrained signals of activity. The room is the visual subject. Interface chrome frames it like an observation station instead of a collection of web cards. Cyan marks usable or focused elements; amber marks caution or locked progress; red marks errors or exceptional warnings. Reserve glow for focused hotspots, important state changes, and the active communication channel. Keep room backgrounds, object art, audio, and narrative copy replaceable.
+The room artwork is the visual identity: hand-inked, slate-teal facility rooms with heavy dark outlines, soft rounded corners and a few strong light sources (cyan monitors, an amber checklist, red core lights, a green status LED). The interface copies those traits instead of introducing its own look:
 
-Visual priority during play: **room scene → selected object and immediate action → inventory and objective → Doctor Victor conversation → journal and secondary status**. Present feedback near the action that caused it, with a persistent accessible text equivalent. Do not rely on color, light, animation, or audio alone to convey game state.
+- **Ink outlines.** Panels and controls carry a 1 px keyline plus a 1 px near-black outer ring (`--outline-ink`), like the outlines in the art.
+- **Soft corners.** 10 px for panels, 6 px for controls, 50 % for hotspot markers.
+- **Light only where the art has light.** Glow is limited to hotspot markers, the selected object and status lights. There are no gradient-heavy panels.
+- **Signals mean one thing.** Cyan means interactive or focused, amber means locked or caution, red means error, green means success, and pale teal means Doctor Victor.
 
-## Tokens
+Visual priority during play: **room scene → selected object and its actions → objective and inventory → Doctor Victor channel → journal and settings**. Every state change is shown as text somewhere persistent; colour, motion and sound only reinforce it.
 
-Use CSS custom properties at `:root` so components share one palette and scale. The values below are the reference set; change them together after rendered review.
+## Tokens (`frontend/src/styles.css`)
 
-```css
-:root {
-  color-scheme: dark;
-  --color-void: #080d12;
-  --color-base: #0c151c;
-  --color-surface: #122029;
-  --color-raised: #192b34;
-  --color-line: #34505a;
-  --color-line-strong: #63808a;
-  --color-text: #e9f2f3;
-  --color-text-soft: #a9bdc2;
-  --color-accent: #79d4de;
-  --color-accent-ink: #092028;
-  --color-warning: #e4ad76;
-  --color-danger: #e48481;
-  --color-success: #8bd1b4;
-  --color-scrim: rgb(3 9 13 / 82%);
-
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --radius-control: 4px;
-  --radius-panel: 6px;
-  --line-width: 1px;
-  --focus-ring: 2px solid var(--color-accent);
-}
-```
-
-Use translucent surfaces sparingly: opaque panels behind readable text, a dark scrim behind modal dialogs, and a subtle edge vignette inside scene placeholders. Panel shadows should be deep and soft without a luminous halo. Use one corner radius family; sharp room architecture and small beveled accents may be decorative, while controls remain rectangular.
+| Group | Tokens |
+|---|---|
+| Surfaces | `--ink #05080a`, `--color-void #080d0f`, `--color-base #0e171a`, `--color-surface #132227`, `--color-raised #1a2e34`, `--color-line #284247`, `--color-line-strong #41676d` |
+| Text | `--color-text #e4f0ef` (≈15:1 on base), `--color-text-soft #9fb9b9` (≈8:1), `--color-text-dim #6f8d8f` (decorative and secondary only) |
+| Signals | `--color-accent #64d8de`, `--color-warning #f0a24a`, `--color-danger #ec5f55`, `--color-success #5ed98a`, `--color-victor #a9d7d2` |
+| Space | `--space-1…8` = 4, 8, 12, 16, 20, 24, 32 px; `--gutter 10px` (6 px at ≤ 600 px) |
+| Shape | `--radius-control 6px`, `--radius-panel 10px`, `--outline-ink`, `--shadow-panel` |
+| Layout | `--hud-h 56px`, `--inventory-h 64px`, `--context-h 66px`, `--comms-w clamp(300px, 23vw, 380px)` |
+| Motion | `--t-fast .14s`, `--t-med .24s`, `--ease cubic-bezier(.2,.7,.2,1)` |
 
 ### Type
 
-Use the existing system sans stack for body and display text. A system monospace stack is reserved for room codes, instrument labels, small counters, and technical metadata; it must not carry paragraphs or dialogue. Avoid a new font dependency until a licensed typeface is approved.
+No web fonts are bundled (none is licensed yet). The stacks fall back to the platform:
 
-| Role | Size / line height | Use |
+| Role | Stack | Size |
 |---|---|---|
-| Display | `clamp(28px, 2.4vw, 40px)` / 1.1 | Menu, introduction, ending title |
-| Room title | `clamp(20px, 1.8vw, 28px)` / 1.2 | Current room |
-| Section title | 16px / 1.3 | Panel heading and modal title |
-| Body | 15–16px / 1.5 | Directions, dialogue, journal, feedback |
-| Instrument label | 11–12px / 1.3, uppercase, `0.08em` tracking | HUD and status labels |
+| UI text, dialogue | `--font-ui` (Segoe UI Variable / Segoe UI / Inter / system) | 12.5–14 px, line-height 1.35–1.5 |
+| Display (room title, title screen, endings, cinematic) | `--font-display`, 700–800 weight; uppercase for cinematic and title screen | 15–68 px |
+| Instrument labels (eyebrows, counters, toast titles, speaker tags) | `--font-mono` (Cascadia Mono / Consolas / ui-monospace), uppercase, 0.12em tracking | 9.5–10.5 px |
 
-Keep secondary text visibly lighter than the surface beneath it. Never reduce essential text below 14px merely to fit a panel. Truncate only decorative metadata; allow item names, hotspot labels, hints, dialogue, and errors to wrap.
+Monospace never carries paragraphs, dialogue or clues.
 
-## Gameplay frame
+## Gameplay layout — one viewport, no page scroll
 
-The play view has four zones: a compact top rail, the room viewport, a bottom inventory dock, and a communication panel. The top rail holds game identity, current room, restrained status, and settings/pause if present. It should take about 52–64px, leaving the view for gameplay. The room viewport occupies the largest uninterrupted rectangle. Objective, selected object actions, and feedback sit in a slim strip adjacent to the scene, rather than in large separate cards above it. The inventory dock uses consistent slots with an obvious empty state and server-confirmed selection. Doctor Victor’s communication panel docks to the right on wide desktop layouts and can collapse to a labeled control at tighter widths. A collapsed panel must retain unread/error indication and keyboard access.
+```
+┌──────────────────────────── HUD (56px) ────────────────────────────┐
+│ [AI] Room name     01 ── 02 ── 03 (map)          [♪] [⚙] [Comms]   │
+├──────────────────────────────────────────────┬─────────────────────┤
+│ scene-stage (fills, container-type: size)    │ Doctor Victor       │
+│   ┌──────── 2:1 scene frame ───────────┐     │  header + status    │
+│   │ toasts (top-left)                  │     │  hint strip         │
+│   │        hotspots on the art         │     │  chat log (scrolls) │
+│   └────────────────────────────────────┘     │                     │
+├──────────── context bar (66px) ──────────────┤                     │
+│ Objective · door status │ selected object + actions + feedback      │
+├──────────── inventory (64px) ────────────────┤  message input      │
+│ Inventory  [▣][▣][ ][ ][ ][ ]  item detail   [Journal n]          │
+└──────────────────────────────────────────────┴─────────────────────┘
+```
 
-Use a maximum content width around 1800px, outer padding 16–32px, and a wide scene column with a `clamp(300px, 26vw, 360px)` communications column where both fit. At 1280×720, preserve the room first: shorten top and bottom chrome, compact the comms panel, and move journal or extended instructions behind a disclosure. Do not shrink the room to satisfy an oversized sidebar. Scroll the chat log and secondary content inside their own regions when height is limited. Avoid making the whole game page scroll for ordinary interaction on the specified desktop targets.
+- `.game-shell` is `height: 100dvh` with `grid-template-rows: var(--hud-h) minmax(0, 1fr) var(--inventory-h)`. Every grid child has `min-width: 0; min-height: 0`, so no panel can push another off screen.
+- The scene frame fits itself into the stage with container units: `width: min(100cqw, 200cqh); aspect-ratio: 2/1`. It is always as large as the space allows and is never stretched. Spare space becomes dark stage, not distortion.
+- Only these regions scroll internally: the chat log, the hint text, the selected-object feedback (when longer than two lines), the journal document pane, modal bodies, and the ending text.
+- `overflow: hidden` is used only where content is cropped on purpose (the scene frame and the clamped toast text). The page itself does not depend on it.
 
-### Scene and hotspots
+### Breakpoints
 
-Keep scene imagery and hotspot coordinates on one shared, uncropped coordinate plane. The current [RoomScene component](../frontend/src/components/RoomScene.tsx) uses percentage positions from [roomLayouts](../frontend/src/rooms/roomLayouts.ts). Give the scene a stable aspect ratio (prefer 16:9), use `object-fit: contain` or matching asset dimensions, and include letterboxing in the same scene frame. If future art changes aspect ratio, update the hotspot transform or layout data with it; `object-fit: cover` can crop objects and misplace click targets. Placeholder scenery should resemble an architectural silhouette with labeled objects, not a bare colored rectangle. Art remains optional; missing assets must leave every object visible and operable.
-
-Hotspots need a minimum 40–44px hit area, a readable label, and distinct idle, hover, keyboard focus, selected, locked, busy, and resolved states. Use a fine target reticle or bracket, not an always glowing giant button. Selected objects receive the strongest accent. Locked objects retain labels and explain the server’s rejection. Avoid placing labels over one another; for dense scenes, reveal full labels on hover/focus while keeping the object markers and an accessible list or text alternative available. Preserve normal button semantics and `aria-pressed` for selection.
-
-## Shared component rules
-
-| Element | Visual treatment and behavior |
+| Width | Change |
 |---|---|
-| Primary button | Solid cyan, dark ink, reserved for the next important action; full hover, focus, active, disabled and busy states. |
-| Secondary button | Dark raised surface with a visible keyline; same dimensions as primary controls. |
-| Destructive button | Restrained red outline or fill for reset/explicit destructive action; do not use warning red as decoration. |
-| Panel | One-pixel keyline, opaque dark surface, compact header, consistent 4/6px radius. Group by function rather than nesting cards. |
-| Status indicator | Text plus shape/icon and optional color. Distinguish locked, available, completed, failure, offline and pending. |
-| Inventory slot | Uniform square or near-square footprint, icon or placeholder label, keyboard focus, selected state and textual item name. Empty slots remain visible. |
-| Feedback/notification | Appears close to the scene or modal action, includes text, and announces important changes politely to assistive technology. Errors give a clear recovery action. |
-| Puzzle control | Inputs and choices align to the same grid and touch target size; answer validation and progression always come from the backend. |
-| Tooltip | Supplemental only; every necessary clue or action is available without hover. |
-| Navigation | Room progression shows accessible current/locked/completed labels; backend access rules determine which navigation is active. |
+| ≤ 1360 px | Map pills shorten |
+| ≤ 1100 px | Comms becomes an overlay drawer (closed by default; the badge counts unread transmissions, and new lines raise a Doctor Victor toast). The inventory detail text is hidden; the item's name stays in its tooltip and accessible name |
+| ≤ 860 px | Map shows numbered stops only; the context bar stacks objective over selection |
+| ≤ 600 px | Hotspot labels appear only for the focused or selected object (accessible names are unchanged); the inventory heading is hidden |
+| height ≤ 640 px | HUD and inventory shrink to 48 / 54 px |
 
-### Doctor Victor communication
+## Scene and hotspots
 
-Identify the speaker with a text label, not a finalized portrait or invented visual personality. Separate player and character messages by alignment, border treatment, and speaker label. Keep message width comfortable and line height at least 1.5. The conversation log scrolls independently; new messages should enter view without stealing focus. Show a short loading state, a retry path for network errors, and a distinct fallback/offline status. The hint request is visually separate from ordinary chat, with its approved level visible. If collapsed, the panel returns to the same conversation and input state. Do not embed final dialogue or lore in the visual component.
+- **Crop.** Each room declares a crop rectangle in fractions of its source image (`sceneArt` in `roomLayouts.ts`). The `<img>` is sized to `100 / crop.width %` and offset by the crop origin, so the baked-in letterbox bars and Room 1's stray text never show.
+- **Normalized coordinates.** Hotspots are stored as fractions of the *source image* and converted to percentages of the frame with the same crop. Because image and hotspots share one box, they stay aligned at any size. QA measures the drift against the rendered image at every tested resolution: at most 0.03 px.
+- **Label side.** Each hotspot may set `below` (default), `above`, `above-start`, `left` or `right`, so neighbouring labels never collide (for example the Room 1 locker and keypad, or the Room 2 door at the right edge).
+- **Marker.** A 28–38 px circle (scales with `cqw`) with the object's own icon from `assets/icons/`, a dark plate, a cyan ring and a slow ping. Hover/focus enlarges the marker and brightens it; selected fills it with cyan; locked turns it amber with no ping. A 6 px invisible margin enlarges the hit area.
+- **Fallback.** IDs without measured coordinates (new content) get the free slot furthest from the others, as before. A missing image falls back to the vector `SceneBackdrop`.
 
-### Modals, menus, and endings
+## Components
 
-Puzzle and ending choice modals use the same dark surface, title bar, focus ring, field spacing, action alignment, and max width. Bound modal height to the viewport and scroll its content while keeping the submit/close controls reachable. Preserve the existing dialog focus handling and Escape behavior where allowed. Success and failure feedback should be readable without animation or color.
+| Component | File | Notes |
+|---|---|---|
+| HUD | `components/GameHud.tsx`, `RoomMap.tsx` | Identity, room title (receives focus on room change), map stepper (current / open / locked with lock glyph), mute, settings and comms toggle with unread badge |
+| Context bar | `components/ContextBar.tsx` | Objective and door status; selected object icon, name, actions; persistent feedback line (`role=status`) |
+| Inventory | `components/InventoryPanel.tsx` | Six or more 46 px slots, 26 px icons, hover/focus tooltip, selected ring; selection is display only. Journal button with count |
+| Journal | `components/JournalModal.tsx` | Long clues as a document: index on the left, paper-tone page on the right; only the page scrolls |
+| Doctor Victor | `components/DoctorVictorChat.tsx` | Signal badge (no portrait until the team approves one), status (ready / open / transmitting / degraded), three-step hint meter and button, aligned message blocks, typing indicator, icon send button |
+| Puzzles and decision | `PuzzleModal.tsx`, `EndingChoiceModal.tsx` | Same modal shell with an eyebrow; PIN field styled as a terminal readout; relay keys in a monospace grid; decision modal with an amber top edge |
+| Settings | `SettingsModal.tsx` | Music volume slider, music on/off switch, reset session |
+| Title / ending | `TitleScreen.tsx`, `EndingScreen.tsx` | Room 1 / Room 3 art as backdrop; the ending card's edge colour varies by outcome |
 
-The current startup/loading and ending views should share the same type scale, subtle facility framing, and primary action style. If a separate main menu, introduction, or settings view is added, use a single cinematic composition with clear start/continue, text/audio, and exit controls appropriate to the existing game. This design system does not require new gameplay states. Settings should expose only controls actually implemented. Ending screens may vary their signal color by outcome but must show the backend-selected ending name and replaceable narrative copy; restart remains obvious.
+## Notifications (`frontend/src/notifications/`)
 
-## Motion, accessibility, and responsive checks
+Different kinds of information use different presentation patterns:
 
-Use transitions of roughly 120–220ms for hover, focus, panel disclosure, modal entrance, and room change. Restrict motion to opacity and small transforms; avoid flashing alarms, constant pulses, parallax, or movement that obscures a target. Under `prefers-reduced-motion: reduce`, remove nonessential transitions and smooth scrolling.
+| Pattern | Used for | Behaviour |
+|---|---|---|
+| **Toast** | Short gameplay feedback | Top-left of the play area (the one region with no hotspots in any room). At most **2** visible and **3** queued; extra non-error toasts are dropped oldest first. A duplicate refreshes the existing toast instead of stacking a copy. Text is clamped to two lines and expands on hover or focus. The timer pauses on hover/focus and shows a progress line. Messages from a room are cleared when the player leaves it |
+| **Cinematic banner** | Room entry (sector number, room name, objective) | Centred over the scene for 3.2 s; `pointer-events: none`, so play is never blocked |
+| **Doctor Victor channel** | All character dialogue | Stays in the chat. When the channel is closed a single refreshed "Incoming transmission" toast plus a badge point to it |
+| **Document modal** | Long clues | Journal |
+| **Inline modal notice** | Puzzle answers | Shown inside the puzzle modal next to the input |
 
-Keep a visible 2px keyboard focus outline with at least 2px separation, semantic buttons and labeled form controls, visible errors, and text alternatives for every asset. Maintain at least 4.5:1 contrast for body text and 3:1 for large text and control boundaries. Make room objectives, clues, hint levels, and dialogue available as text. Audio, if later added, must be optional, controllable, and never carry the only clue.
+| Tone | Title examples | Duration | Icon | Announced as |
+|---|---|---|---|---|
+| info | Object name, "Journal updated", "Hint 2 of 3", "Session reset" | 4.2 s | info | `status` |
+| success | "Item acquired" (with the item's icon), "Access granted" | 4.8 s | check | `status` |
+| warning | "Access denied" (precondition / locked room), "Invalid input" | 6 s | warning | `alert` |
+| error | "Invalid code" / "Sequence rejected" / "Protocol rejected", "Action failed" | 7.5 s | octagon | `alert` |
+| error, sticky | "Connection lost", "Session expired" | until dismissed | octagon | `alert` |
+| victor | "Incoming transmission" | 7 s | signal | `status` |
 
-Review rendered play at **1920×1080, 1440×900, 1366×768, and 1280×720**. At each size, verify scene/hotspot alignment, no horizontal overflow, no clipped modal or chat input, visible inventory and room actions, readable labels, and working keyboard navigation. At narrower widths, stack or overlay the communication panel and allow deliberate page scrolling; keep the scene’s coordinate frame intact. Capture actual screenshots before claiming visual completion.
+`alert()` and `confirm()` are not used anywhere.
+
+## Audio (`frontend/src/audio/`)
+
+`audioManager` is a single module-level instance. `useMusic(track)` in `App` declares which track fits the current state; repeated values are ignored, so re-renders never restart music. A change crossfades over 1.2 s on an equal-power curve, so two tracks are never both at full level and there is no click at the seam. Paths come from the asset manifest; a missing entry or a failed load is silent. Volume (default 55 %) and mute are kept in `sessionStorage`. If the browser blocks autoplay, the manager retries on the next pointer or key press, and the mute button turns amber meanwhile. The title screen's "Enter facility" click normally unlocks audio before the first track. `sfx()` is a silent hook until sound-effect files exist.
+
+## Motion and accessibility
+
+- Transitions are 140–240 ms on opacity and small transforms. The only loops are the hotspot ping and the typing dots.
+- `prefers-reduced-motion` removes loops, toast slides, the toast timer bar and the cinematic animation.
+- Visible 2 px focus ring; hotspots keep full accessible names (label, locked state, description) even when their visual label is hidden.
+- Toast close buttons are labelled; the toast list sits in a labelled region; the chat log is a polite `log`.
 
 ## Implementation boundaries
 
-Use existing React components and [asset manifest](module-boundaries.md) references, plus reusable design tokens. Only presentation state, such as a collapsed panel, belongs locally. Puzzle outcomes, inventory, doors, hint progression, room access, and endings remain server confirmed. Do not encode puzzle solutions, final Doctor Victor traits, final artwork, music, or narrative scripts in CSS or components.
+Presentation state only: comms visibility, selected slot, toast queue, music choice. Puzzle outcomes, inventory, doors, hints, room access and endings remain server-confirmed. Doctor Victor's prompts, personality and dialogue are untouched; the channel only displays what the backend returns.

@@ -1,24 +1,60 @@
-import type { InventoryView, JournalView } from '../types/game'
+import { useState } from 'react'
+import Icon from '../ui/Icon'
+import type { AssetManifest, InventoryView } from '../types/game'
 
 interface Props {
   inventory: InventoryView[]
-  journal: JournalView[]
+  journalCount: number
+  manifest: AssetManifest | null
+  onOpenJournal: () => void
 }
 
-export default function InventoryPanel({ inventory, journal }: Props) {
+const MIN_SLOTS = 6
+
+/**
+ * Inventory strip. Selecting a slot only reveals its description: items are
+ * used through scene objects, and the server stays the owner of inventory.
+ */
+export default function InventoryPanel({ inventory, journalCount, manifest, onOpenJournal }: Props) {
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const selected = inventory.find((item) => item.id === selectedId) ?? null
+  const empty = Math.max(0, MIN_SLOTS - inventory.length)
+
   return (
-    <div className="collection-stack">
-      <section className="collection-card inventory-dock" aria-labelledby="inventory-title">
-        <div className="card-heading">
-          <h2 id="inventory-title">Inventory</h2>
-          <span className="count">{inventory.length} acquired</span>
-        </div>
-        <ul className="item-list">
-          {inventory.map((item) => <li key={item.id} title={item.description}><span className="item-glyph" aria-hidden="true">◇</span><strong>{item.label}</strong><span className="sr-only">{item.description}</span></li>)}
-          {Array.from({ length: Math.max(0, 5 - inventory.length) }, (_, index) => <li className="empty-slot" key={`empty-${index}`} aria-label="Empty inventory slot"><span aria-hidden="true">+</span></li>)}
-        </ul>
-      </section>
-      <details className="journal-drawer"><summary>Field journal <span className="count">{journal.length} entries</span></summary><div className="journal-list">{journal.length === 0 ? <p className="muted">Discovered notes appear here.</p> : journal.map((entry) => <article key={entry.id}><h3>{entry.title}</h3><p>{entry.text}</p></article>)}</div></details>
-    </div>
+    <section className="inventory" aria-labelledby="inventory-title">
+      <div className="inventory-heading">
+        <h2 id="inventory-title">Inventory</h2>
+        <span className="count">{inventory.length} item{inventory.length === 1 ? '' : 's'}</span>
+      </div>
+      <ul className="slot-list">
+        {inventory.map((item) => {
+          const icon = item.asset_id ? manifest?.assets[item.asset_id]?.path : null
+          const isSelected = item.id === selectedId
+          return (
+            <li key={item.id}>
+              <button
+                type="button"
+                className={`slot ${isSelected ? 'is-selected' : ''}`}
+                aria-pressed={isSelected}
+                aria-label={`${item.label}. ${item.description}`}
+                onClick={() => setSelectedId(isSelected ? null : item.id)}
+              >
+                {icon ? <img className="slot-icon" src={icon} alt="" /> : <Icon name="pin" size={22} />}
+                <span className="slot-tooltip" aria-hidden="true">{item.label}</span>
+              </button>
+            </li>
+          )
+        })}
+        {Array.from({ length: empty }, (_, index) => <li key={`empty-${index}`}><span className="slot is-empty" aria-hidden="true" /></li>)}
+      </ul>
+      <p className="inventory-detail" aria-live="polite">
+        {selected ? <><strong>{selected.label}</strong><span>{selected.description}</span></> : <span className="muted">{inventory.length ? 'Select an item to read its details.' : 'Collected items appear here.'}</span>}
+      </p>
+      <button type="button" className="journal-button" onClick={onOpenJournal}>
+        <Icon name="journal" />
+        <span>Journal</span>
+        <span className="count">{journalCount}</span>
+      </button>
+    </section>
   )
 }

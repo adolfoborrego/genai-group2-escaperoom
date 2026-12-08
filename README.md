@@ -87,7 +87,7 @@ The backend sends the rendered system prompt, which includes recent chat history
 - Only the hint control raises the hint level. Chat can repeat a hint already approved for the current room.
 - Story copy is draft. Doctor Victor's character and event lines are placeholders, and three optional documents are draft lore. All of this, and decisions D09–D16, await team approval.
 - The proposed trust system is not implemented.
-- There is no art or audio yet. Asset paths in the manifest are empty, so the interface shows labeled placeholders. The music prompts in `prompts/music/` are untested.
+- Room art, object icons and five music tracks are wired through `frontend/public/asset-manifest.json` (see [asset inventory](docs/asset-inventory.md)). The tracks are 30 s loops that have not been fit-tested against `prompts/music/`. There are no sound effects, and Doctor Victor has no portrait. The backend content manifest still has empty paths and is used only for validation.
 - No live provider has been evaluated, so its dialogue quality and consistency are unknown.
 
 ## Documentation
