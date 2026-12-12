@@ -2,19 +2,20 @@
   "content_version": "three-rooms-1",
   "status": "draft",
   "fallback_dialogue": "Doctor Victor is unavailable. Continue exploring the room or use the hint control.",
+  "off_topic_reply": "I can discuss this escape room and what you have discovered. Ask me about the current room or an object you have found.",
   "no_hint_reply": "Use the hint control for an approved hint.",
   "approved_hint_prefix": "Approved hint level {level}: {text}",
   "event_lines": {
-    "game.started": "[Placeholder] Doctor Victor notes that the session has started.",
-    "item.security_card.collected": "[Placeholder] Doctor Victor notes that the security card was collected.",
-    "puzzle.r1.solved": "[Placeholder] Doctor Victor notes that the security override was accepted.",
-    "room.room_02.entered": "[Placeholder] Doctor Victor notes the arrival in the Power Control Room.",
-    "item.isolation_fuse.collected": "[Placeholder] Doctor Victor notes that the isolation fuse was collected.",
-    "puzzle.r2.solved": "[Placeholder] Doctor Victor notes that power was restored.",
-    "room.room_03.entered": "[Placeholder] Doctor Victor notes the arrival in the AI Core.",
-    "protocol.verified": "[Placeholder] Doctor Victor notes that the emergency protocol was verified.",
-    "ending.ending_cooperation": "[Placeholder] Doctor Victor notes the decision to cooperate.",
-    "ending.ending_shutdown": "[Placeholder] Doctor Victor notes the decision to shut down the core.",
-    "ending.ending_containment": "[Placeholder] Doctor Victor notes the decision to force the emergency exit."
+    "game.started": "You are in the Awakening Chamber. Take a moment to inspect the room.",
+    "item.security_card.collected": "You found the security card. Keep the handover memo in mind as well.",
+    "puzzle.r1.solved": "The security terminal accepted your input. The door is unlocked.",
+    "room.room_02.entered": "You have reached the Power Control Room. Inspect the equipment before using it.",
+    "item.isolation_fuse.collected": "The isolation fuse is in your inventory. Its use is your decision.",
+    "puzzle.r2.solved": "The relay sequence was accepted. Power has been restored.",
+    "room.room_03.entered": "You have reached the AI Core. Look closely at the available controls.",
+    "protocol.verified": "The emergency protocol has been verified. The next choice is yours.",
+    "ending.ending_cooperation": "You chose to cooperate.",
+    "ending.ending_shutdown": "You chose to shut down the core.",
+    "ending.ending_containment": "You chose to force the emergency exit."
   }
 }

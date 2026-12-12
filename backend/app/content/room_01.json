@@ -98,10 +98,10 @@
     {"id": "puzzle.r1.solved", "text": "The Room 1 puzzle is solved and the security door is unlocked.", "when": {"puzzle": "r1"}}
   ],
   "mock_chat": {
-    "default": "Doctor Victor response placeholder. Explore the room and inspect its objects.",
+    "default": "The Awakening Chamber has several objects worth inspecting. Start with what you can reach.",
     "by_fact": [
-      {"fact": "puzzle.r1.solved", "text": "Doctor Victor response placeholder. The security door is unlocked."},
-      {"fact": "item.security_card.collected", "text": "Doctor Victor response placeholder. You have a security card and a memo."}
+      {"fact": "puzzle.r1.solved", "text": "The security door is unlocked. You can continue when ready."},
+      {"fact": "item.security_card.collected", "text": "You have the security card and handover memo. Examine what the memo tells you."}
     ]
   }
 }

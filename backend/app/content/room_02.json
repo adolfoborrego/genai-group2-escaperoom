@@ -121,12 +121,12 @@
     {"id": "journal.r2_protocol_keyword.found", "text": "The player has read the keyword on the diagnostic console.", "when": {"journal": "r2_protocol_keyword"}}
   ],
   "mock_chat": {
-    "default": "Doctor Victor response placeholder. Explore the power control room and inspect its objects.",
+    "default": "Inspect the Power Control Room before changing the relay settings.",
     "by_fact": [
-      {"fact": "journal.r2_protocol_keyword.found", "text": "Doctor Victor response placeholder. You have read the diagnostic console message."},
-      {"fact": "puzzle.r2.solved", "text": "Doctor Victor response placeholder. Power is restored."},
-      {"fact": "item.isolation_fuse.collected", "text": "Doctor Victor response placeholder. You have an isolation fuse."},
-      {"fact": "journal.r2_manual.found", "text": "Doctor Victor response placeholder. You have read the maintenance manual."}
+      {"fact": "journal.r2_protocol_keyword.found", "text": "You have read the diagnostic console. That information may matter later."},
+      {"fact": "puzzle.r2.solved", "text": "Power is restored. The core access door is unlocked."},
+      {"fact": "item.isolation_fuse.collected", "text": "The isolation fuse is in your inventory. Keep it available."},
+      {"fact": "journal.r2_manual.found", "text": "You have read the maintenance manual. Use its instructions when setting the relays."}
     ]
   }
 }

@@ -12,17 +12,18 @@ from .context import AuthorizedCharacterContext, authorized_context
 from .memory import ConversationMemory
 from .policy import OutputPolicy, check_dialogue, output_policy
 from .providers import DialogueProvider
+from .topic import TopicGuard
 
 
 ROOT = Path(__file__).resolve().parents[3]
-TEMPLATE = ROOT / "prompts/doctor-victor/v1/system.md"
+TEMPLATE = ROOT / "prompts/doctor-victor/v3/system.md"
 CHARACTER_CONFIG = ROOT / "backend/app/content/doctor_victor"
 TOKENS = (
     "character_identity", "personality_configuration", "current_room_context",
     "authorized_knowledge", "player_actions_inventory", "conversation_history",
     "narrative_events", "hint_restrictions", "output_format",
 )
-HINT_REQUEST = re.compile(r"\b(hint|clue|answer|solution|pin|code|password)\b", re.I)
+HINT_REQUEST = re.compile(r"\b(hint|clue|answer|solution|pin|code|password|pista|soluci[oó]n|respuesta|c[oó]digo|contrase[nñ]a)\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -86,15 +87,22 @@ class DoctorVictorService:
     """``reply`` only reads; ``remember`` stores a reply that is still current."""
 
     def __init__(self, provider: DialogueProvider, mode: str, memory: ConversationMemory | None = None,
-                 content: GameContent | None = None):
+                 content: GameContent | None = None, topic_guard: TopicGuard | None = None):
         self.provider = provider
         self.mode = mode
         self.memory = memory or ConversationMemory()
         self.content = content or load_content()
+        self.topic_guard = topic_guard
 
     def reply(self, state: GameState, player_message: str) -> DialogueResult:
         narrative = self.content.narrative
         context = authorized_context(state, self.content)
+        if self.topic_guard is not None:
+            try:
+                if not self.topic_guard.allows(player_message, context):
+                    return DialogueResult(narrative["off_topic_reply"], "filtered")
+            except Exception:
+                return DialogueResult(narrative["off_topic_reply"], "filtered")
         if HINT_REQUEST.search(player_message):
             hint = context.approved_hint
             mode = "mock" if self.mode == "mock" else "fallback"  # fixed text never comes from a live model

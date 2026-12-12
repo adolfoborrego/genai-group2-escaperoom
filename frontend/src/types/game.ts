@@ -152,7 +152,7 @@ export interface HintResponse {
 
 export interface ChatResponse {
   reply: string
-  ai_mode: 'mock' | 'live' | 'fallback'
+  ai_mode: 'mock' | 'live' | 'fallback' | 'filtered'
 }
 
 export interface AssetEntry {

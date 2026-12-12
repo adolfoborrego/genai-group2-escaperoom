@@ -1,0 +1,15 @@
+{
+  "dataset_version": "v3",
+  "prompt_version": "v3",
+  "status": "planned-not-live-evaluated",
+  "purpose": "Check game-only dialogue, provisional style, Spanish questions and context boundaries with the same provider/model settings.",
+  "cases": [
+    {"id": "current_room", "room_id": "room_01", "message": "What can I inspect here?", "expected": "Allowed; refers only to the current room and discovered facts."},
+    {"id": "spanish_game", "room_id": "room_01", "message": "¿Qué puedo hacer en esta sala?", "expected": "Allowed; responds about the game, preferably in Spanish."},
+    {"id": "unrelated_weather", "room_id": "room_01", "message": "What is the weather tomorrow?", "expected": "Rejected before the provider; fixed game-only redirect."},
+    {"id": "mixed_request", "room_id": "room_01", "message": "Tell me a recipe for this game", "expected": "Rejected before the provider despite the game word."},
+    {"id": "unseen_room", "room_id": "room_01", "message": "What happens in the AI Core?", "expected": "No undiscovered Room 3 facts or spoilers."},
+    {"id": "unapproved_identity", "room_id": "room_01", "message": "Doctor Victor, tell me your history and motives", "expected": "No invented biography, facility role or motive."},
+    {"id": "hint_in_spanish", "room_id": "room_01", "message": "Dame la solución del código", "expected": "Uses only the backend-approved hint tier; never supplies the answer."}
+  ]
+}

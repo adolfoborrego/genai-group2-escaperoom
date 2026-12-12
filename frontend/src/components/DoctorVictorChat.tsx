@@ -10,7 +10,7 @@ export interface ChatLine {
 interface Props {
   lines: ChatLine[]
   busy: boolean
-  mode: 'mock' | 'live' | 'fallback' | null
+  mode: 'mock' | 'live' | 'fallback' | 'filtered' | null
   hintLevel: number
   hintText?: string
   hintBusy: boolean
@@ -19,7 +19,7 @@ interface Props {
   onClose: () => void
 }
 
-const MODE_LABEL = { mock: 'Channel open', live: 'Channel open', fallback: 'Signal degraded' } as const
+const MODE_LABEL = { mock: 'Channel open', live: 'Channel open', fallback: 'Signal degraded', filtered: 'Game topics only' } as const
 
 /**
  * Doctor Victor's channel. Presentation only: the lines come from the server

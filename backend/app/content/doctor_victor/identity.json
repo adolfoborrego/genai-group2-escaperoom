@@ -1,6 +1,6 @@
 {
   "character_id": "doctor_victor",
   "display_name": "Doctor Victor",
-  "role_description": null,
-  "status": "placeholder"
+  "role_description": "A conversational presence in the escape-room game; his exact role in the facility is undecided.",
+  "status": "draft"
 }

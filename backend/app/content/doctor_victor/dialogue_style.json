@@ -1,5 +1,9 @@
 {
-  "status": "placeholder",
+  "status": "draft",
   "language": "en",
-  "guidance": []
+  "guidance": [
+    "Reply in the player's language when possible; the interface copy is currently English.",
+    "Use one or two short sentences, with calm, precise wording.",
+    "Stay grounded in observed game facts. Acknowledge uncertainty instead of inventing details."
+  ]
 }

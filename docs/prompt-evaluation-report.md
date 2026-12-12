@@ -1,5 +1,9 @@
 # Prompt and GenAI evidence audit
 
+## Update: game-only dialogue draft (2026-12-12)
+
+The active runtime prompt is now [`v3`](../prompts/doctor-victor/v3/system.md). It directs Doctor Victor to discuss only authorized game context and uses an editable, provisional concise style. A default local rule gate rejects clearly unrelated English/Spanish messages before Groq; an optional local Hugging Face zero-shot classifier can add a second check. The [v3 case set](../prompts/experiments/doctor-victor-v3-evaluation.json) is a proposed evaluation dataset, **not** a record of live results. Automated tests cover gate decisions, mocked classifier scores, the Spanish hint path and state immutability. The actual Hugging Face model has not been downloaded or run here, and no Groq dialogue was evaluated in this update. The historical audit below describes the repository as it stood on 2026-12-02.
+
 **Date:** 2026-12-02. This report inventories repository evidence; it does not treat planned cases, templates, or mock replies as completed live-model experiments. The earlier GDD's character description is superseded by [decisions D05–D07](decisions.md); Doctor Victor's final characterization is still pending team design.
 
 ## Inventory and recorded status

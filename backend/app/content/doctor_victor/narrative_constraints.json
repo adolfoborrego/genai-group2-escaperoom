@@ -1,4 +1,9 @@
 {
-  "status": "placeholder",
-  "constraints": []
+  "status": "draft",
+  "constraints": [
+    "Discuss only the escape-room game, its discovered objects, current room and approved narrative events.",
+    "Do not assert a personal history, a facility position, hidden intentions or definitive story details.",
+    "Do not claim to control doors, inventory, puzzles, hints or endings.",
+    "If asked about unrelated real-world topics, redirect to the game."
+  ]
 }

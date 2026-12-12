@@ -55,7 +55,7 @@ export default function App() {
   const [modalNotice, setModalNotice] = useState<string | null>(null)
   const [chatLines, setChatLines] = useState<ChatLine[]>([])
   const [chatBusy, setChatBusy] = useState(false)
-  const [chatMode, setChatMode] = useState<'mock' | 'live' | 'fallback' | null>(null)
+  const [chatMode, setChatMode] = useState<'mock' | 'live' | 'fallback' | 'filtered' | null>(null)
   const [endingLines, setEndingLines] = useState<CharacterLine[]>([])
   const [session, setSession] = useState(0)
   const [commsOpen, setCommsOpen] = useState(() => window.matchMedia(COMMS_QUERY).matches)

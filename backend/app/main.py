@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 
 from backend.app.ai.service import DoctorVictorService
 from backend.app.ai.settings import AISettings
+from backend.app.ai.topic import HuggingFaceTopicGuard, RulesTopicGuard
 from backend.app.api.routes import router
 from backend.app.content.loader import load_content
 from backend.app.game.engine import GameError
@@ -17,7 +18,10 @@ def create_app() -> FastAPI:
     app = FastAPI(title="AI Containment", version="0.2.0")
     app.state.sessions = InMemorySessionStore()
     settings = AISettings.from_env()
-    app.state.doctor_victor = DoctorVictorService(settings.make_provider(), "mock" if settings.provider == "mock" else "live")
+    classifier_mode = settings.topic_classifier
+    topic_guard = (HuggingFaceTopicGuard() if classifier_mode == "huggingface" else RulesTopicGuard())
+    app.state.doctor_victor = DoctorVictorService(settings.make_provider(), "mock" if settings.provider == "mock" else "live",
+                                                  topic_guard=topic_guard)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],

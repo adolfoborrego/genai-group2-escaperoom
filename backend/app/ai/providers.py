@@ -35,22 +35,26 @@ class OpenAICompatibleProvider:
     api_key: str
     timeout_seconds: float
     max_output_tokens: int
+    reasoning_effort: str | None = None
 
     def generate(self, system_prompt: str, player_message: str, context: AuthorizedCharacterContext) -> str:
+        body = {
+            "model": self.model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": player_message},
+            ],
+            "max_tokens": self.max_output_tokens,
+            "temperature": 0.4,
+            "response_format": {"type": "json_object"},
+        }
+        if self.reasoning_effort is not None:
+            body["reasoning_effort"] = self.reasoning_effort
         with httpx.Client(timeout=self.timeout_seconds) as client:
             response = client.post(
                 self.endpoint,
                 headers={"Authorization": f"Bearer {self.api_key}"},
-                json={
-                    "model": self.model,
-                    "messages": [
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": player_message},
-                    ],
-                    "max_tokens": self.max_output_tokens,
-                    "temperature": 0.4,
-                    "response_format": {"type": "json_object"},
-                },
+                json=body,
             )
             response.raise_for_status()
             payload = response.json()

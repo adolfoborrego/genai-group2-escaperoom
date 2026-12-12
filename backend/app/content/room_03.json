@@ -98,11 +98,11 @@
     {"id": "puzzle.r3.solved", "text": "The emergency protocol is verified and the player can choose an ending at the emergency exit.", "when": {"puzzle": "r3"}}
   ],
   "mock_chat": {
-    "default": "Doctor Victor response placeholder. Explore the core room and inspect its objects.",
+    "default": "The AI Core has several controls. Inspect them before choosing a course of action.",
     "by_fact": [
-      {"fact": "puzzle.r3.solved", "text": "Doctor Victor response placeholder. The emergency protocol is verified."},
-      {"fact": "journal.r3_protocol_keyword.found", "text": "Doctor Victor response placeholder. You have read the manufacturer plate."},
-      {"fact": "object.r3_shutdown_port.inspected", "text": "Doctor Victor response placeholder. You have inspected the isolation port."}
+      {"fact": "puzzle.r3.solved", "text": "The emergency protocol is verified. The available choice is yours."},
+      {"fact": "journal.r3_protocol_keyword.found", "text": "You have read the manufacturer plate. Compare it with the clues from earlier rooms."},
+      {"fact": "object.r3_shutdown_port.inspected", "text": "You inspected the isolation port. Its function is tied to the fuse."}
     ]
   }
 }

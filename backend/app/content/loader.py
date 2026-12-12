@@ -320,7 +320,7 @@ def _narrative_keys(rooms: dict[str, dict[str, Any]], endings: dict[str, Any], i
 
 
 def _narrative(narrative: Any, rooms: dict[str, dict[str, Any]], endings: dict[str, Any], ids: _Ids) -> None:
-    texts = frozenset({"content_version", "status", "fallback_dialogue", "no_hint_reply", "approved_hint_prefix"})
+    texts = frozenset({"content_version", "status", "fallback_dialogue", "off_topic_reply", "no_hint_reply", "approved_hint_prefix"})
     _fields(narrative, texts | {"event_lines"}, "narrative")
     _texts(narrative, texts, "narrative")
     _require(sorted(re.findall(r"{[^}]*}", narrative["approved_hint_prefix"])) == ["{level}", "{text}"],

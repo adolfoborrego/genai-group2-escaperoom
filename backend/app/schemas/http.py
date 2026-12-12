@@ -193,4 +193,4 @@ class HintResponse(BaseModel):
 
 class ChatResponse(BaseModel):
     reply: str
-    ai_mode: Literal["mock", "live", "fallback"] = "mock"
+    ai_mode: Literal["mock", "live", "fallback", "filtered"] = "mock"

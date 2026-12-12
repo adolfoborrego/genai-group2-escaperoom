@@ -64,7 +64,7 @@ The example lists all five Room 1 hotspots from the GDD. `enabled=false` on the 
 | `POST /api/game/{game_id}/interact` | `{object_id, action}` | `200 {state, feedback, interaction?, journal_entry?, events?}` | `action` is `inspect`, `collect`, or `use`. `interaction` can tell UI to open a puzzle input; it is not progress. Door hotspots use `/move` instead. |
 | `POST /api/game/{game_id}/puzzle/submit` | `{puzzle_id, answer}` | `200 {correct, feedback, state, events?}` | A well-formed wrong answer returns `correct=false` and increments attempts privately. |
 | `POST /api/game/{game_id}/move` | `{room_id}` | `200 {state, scene, events?}` | Invalid room or locked gate is an error; no optimistic move. |
-| `POST /api/game/{game_id}/chat` | `{message}` | `200 {reply, ai_mode}` | `ai_mode` is `live`, `mock`, or `fallback`; no state patch. |
+| `POST /api/game/{game_id}/chat` | `{message}` | `200 {reply, ai_mode}` | `ai_mode` is `live`, `mock`, `fallback`, or `filtered`; `filtered` means a game-topic gate answered before the provider. No state patch. |
 | `POST /api/game/{game_id}/hint` | `{room_id}` | `200 {hint_level, hint_text, state}` | Only current room accepted; tier 3 repeats without increasing. |
 | `POST /api/game/{game_id}/ending` | `{choice}` | `200 {ending_id, narrative, state}` | Choice is `cooperate`, `shutdown`, or `force_exit`; ending ID is backend-selected. |
 | `POST /api/game/{game_id}/reset` | `{}` | `200 {state, scene}` | Proposed: reuse game ID, reset all state and AI memory. |
