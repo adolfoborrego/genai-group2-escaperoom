@@ -1,6 +1,6 @@
 # Test report: three-room game
 
-Date: 2026-11-25. Scope: [three-room contract](three-room-contract.md) "Required checks" and [GDD](game-design.md) T01–T17.
+Date: 2026-11-25, re-verified 2026-12-13 after the visual and audio assets were integrated. Scope: [three-room contract](three-room-contract.md) "Required checks" and [GDD](game-design.md) T01–T17.
 
 **Result: the automated suite passes, and all three endings were played to completion in a browser with the mock provider.** No open functional defect. What was not checked is listed at the end.
 
@@ -17,8 +17,11 @@ python -B -m pytest backend/tests -q -p no:cacheprovider
 | Before this work (`test_ai.py`, `test_api.py`, `test_engine.py`) | 185 passed, 0 failed, 1 warning |
 | First full run with `test_gdd_acceptance.py` (90 tests) | 275 passed, 0 failed, 1 warning |
 | Full suite after the fixes below, before the browser games | 281 passed, 0 failed, 1 warning (44 s) |
+| After the asset integration, with the manifest and scan fixes (2026-12-13) | 305 passed, 0 failed, 1 warning (24 s) |
 
 The warning is Starlette's deprecation notice for `httpx` in its test client.
+
+Adding the backgrounds, icons and music tracks broke two checks, both fixed in commit `36a8412`. `test_both_asset_manifests_are_byte_identical` failed because the frontend manifest had gained the five audio entries and the real asset paths while the backend copy still held 21 entries with `path: null`; the backend copy was replaced with the frontend one. `test_the_browser_code_holds_no_answers` failed with a `UnicodeDecodeError` because the scan reads every file under `frontend/public` as UTF-8 text and that folder now holds JPEG and MP3 files; `scanned_files` now filters by text extension. Loading the shared manifest also revealed that the icon path `/assets/icons/item.memo_orion.svg` exposed the `ORION` keyword to the browser, which the content loader rejects; the file was renamed to `item.memo.svg` while the asset id stayed `item.memo_orion`.
 
 `test_gdd_acceptance.py` uses a player that reads clues from public responses and deduces the three solutions. Every request checks the public invariants, and that a rejected action or a chat turn leaves the public state identical.
 
