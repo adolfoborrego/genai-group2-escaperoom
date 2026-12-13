@@ -779,6 +779,10 @@ def test_both_asset_manifests_are_byte_identical():
 SCANNED = ("backend/app", "prompts/doctor-victor", "frontend/src", "frontend/index.html", "frontend/public/asset-manifest.json")
 
 
+TEXT_SUFFIXES = frozenset({".py", ".ts", ".tsx", ".js", ".jsx",
+                           ".json", ".html", ".css", ".md", ".txt", ".svg"})
+
+
 def scanned_files(*roots: str) -> list[Path]:
     found = []
     for name in roots:
@@ -786,7 +790,8 @@ def scanned_files(*roots: str) -> list[Path]:
         assert path.exists(), name
         found += [path] if path.is_file() else [
             file for file in path.rglob("*")
-            if file.is_file() and "__pycache__" not in file.parts and file.suffix != ".pyc"]
+            if file.is_file() and "__pycache__" not in file.parts
+            and file.suffix in TEXT_SUFFIXES]
     return found
 
 

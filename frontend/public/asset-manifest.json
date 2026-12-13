@@ -8,7 +8,7 @@
     "object.r1_terminal": {"kind": "image", "path": "/assets/icons/object.r1_terminal.svg", "placeholder_label": "Security Terminal", "alt_text": "Security terminal for a four-digit PIN"},
     "object.r1_door": {"kind": "image", "path": "/assets/icons/object.r1_door.svg", "placeholder_label": "Security Door", "alt_text": "Door leading out of Room 1"},
     "item.security_card": {"kind": "image", "path": "/assets/icons/item.security_card.svg", "placeholder_label": "Security Card", "alt_text": "Security card"},
-    "item.memo_orion": {"kind": "image", "path": "/assets/icons/item.memo_orion.svg", "placeholder_label": "Security Handover Memo", "alt_text": "Handover memo"},
+    "item.memo_orion": {"kind": "image", "path": "/assets/icons/item.memo.svg", "placeholder_label": "Security Handover Memo", "alt_text": "Handover memo"},
     "scene.room_02": {"kind": "image", "path": "/assets/scenes/room_02.jpg", "placeholder_label": "The Power Control Room", "alt_text": "Room 2 interactive scene"},
     "object.r2_manual": {"kind": "image", "path": "/assets/icons/object.r2_manual.svg", "placeholder_label": "Maintenance Manual", "alt_text": "Maintenance manual with a power-up checklist"},
     "object.r2_relay_panel": {"kind": "image", "path": "/assets/icons/object.r2_relay_panel.svg", "placeholder_label": "Relay Control Panel", "alt_text": "Control panel with four relays labeled A, B, C and D"},
