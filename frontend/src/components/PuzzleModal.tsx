@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { audioManager } from '../audio/audioManager'
 import type { PuzzleInteraction } from '../types/game'
 import Icon from '../ui/Icon'
 import { useDialog } from './useDialog'
@@ -16,7 +17,7 @@ interface Props {
 export default function PuzzleModal({ interaction, busy, notice, onClose, onSubmit }: Props) {
   const [answer, setAnswer] = useState('')
   const [sequence, setSequence] = useState<string[]>([])
-  const dialogRef = useDialog(onClose, busy)
+  const dialogRef = useDialog(() => { if (!busy) { audioManager.sfx('ui_close'); onClose() } }, busy)
   const inputRef = useRef<HTMLInputElement>(null)
   const firstOptionRef = useRef<HTMLButtonElement>(null)
   const submitRef = useRef<HTMLButtonElement>(null)
@@ -35,6 +36,7 @@ export default function PuzzleModal({ interaction, busy, notice, onClose, onSubm
     event.preventDefault()
     const value = isSequence ? sequence.join('-') : answer.trim()
     if (busy || !value) return
+    audioManager.sfx(isPin ? 'keypad_submit' : isSequence ? 'relay_switch_click_b' : 'keypad_submit')
     const incorrect = await onSubmit(value)
     if (!incorrect) return
     if (isSequence) {
@@ -50,8 +52,15 @@ export default function PuzzleModal({ interaction, busy, notice, onClose, onSubm
     if (!busy) setSequence(next)
   }
 
+  function handleAnswerChange(next: string) {
+    if (next.length >= answer.length) audioManager.sfx(isPin ? 'keypad_beep' : 'terminal_keypress')
+    setAnswer(next)
+  }
+
   function close() {
-    if (!busy) onClose()
+    if (busy) return
+    audioManager.sfx('ui_close')
+    onClose()
   }
 
   return (
@@ -76,7 +85,11 @@ export default function PuzzleModal({ interaction, busy, notice, onClose, onSubm
                     type="button"
                     className="secondary-button relay-option"
                     data-initial-focus={index === 0 ? true : undefined}
-                    onClick={() => { if (!sequence.includes(option)) editSequence([...sequence, option]) }}
+                    onClick={() => {
+                      if (sequence.includes(option)) return
+                      audioManager.sfx(index % 2 === 0 ? 'relay_switch_click' : 'relay_switch_click_b')
+                      editSequence([...sequence, option])
+                    }}
                     aria-disabled={busy || sequence.includes(option)}
                   >
                     {option}
@@ -88,8 +101,8 @@ export default function PuzzleModal({ interaction, busy, notice, onClose, onSubm
                 {sequence.length ? sequence.join(' → ') : interaction.placeholder}
               </p>
               <div className="relay-edit">
-                <button type="button" className="secondary-button" onClick={() => editSequence(sequence.slice(0, -1))} aria-disabled={busy || sequence.length === 0}>Undo</button>
-                <button type="button" className="secondary-button" onClick={() => editSequence([])} aria-disabled={busy || sequence.length === 0}>Reset</button>
+                <button type="button" className="secondary-button" onClick={() => { if (sequence.length) audioManager.sfx('relay_undo'); editSequence(sequence.slice(0, -1)) }} aria-disabled={busy || sequence.length === 0}>Undo</button>
+                <button type="button" className="secondary-button" onClick={() => { if (sequence.length) audioManager.sfx('relay_undo'); editSequence([]) }} aria-disabled={busy || sequence.length === 0}>Reset</button>
               </div>
             </>
           ) : (
@@ -101,7 +114,7 @@ export default function PuzzleModal({ interaction, busy, notice, onClose, onSubm
                 className={isPin ? 'pin-input' : undefined}
                 data-initial-focus
                 value={answer}
-                onChange={(event) => setAnswer(event.target.value)}
+                onChange={(event) => handleAnswerChange(event.target.value)}
                 inputMode={isPin ? 'numeric' : 'text'}
                 maxLength={isPin ? 4 : 64}
                 autoComplete="off"

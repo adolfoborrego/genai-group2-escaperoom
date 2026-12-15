@@ -51,7 +51,7 @@ No icon exists for settings, audio, journal, hints, notifications or navigation.
 
 ## Music — `assets/tracks/` (source) → `frontend/public/assets/audio/` (runtime)
 
-All five tracks: MP3, 44.1 kHz stereo, 320 kb/s, 30.04 s, 1 201 632 bytes each, with distinct content (different checksums). They were exported, byte for byte, into `frontend/public/assets/audio/` and registered under the asset IDs proposed in [`prompts/music/README.md`](../prompts/music/README.md).
+All five tracks: MP3, 44.1 kHz stereo, 320 kb/s, 30.04 s, 1 201 632 bytes each, with distinct content (different checksums). They were generated with **Stable Audio (`stableaudio.com`)** using the prompts in [`assets/tracks/README.md`](../assets/tracks/README.md) (mirrored in [`prompts/music/`](../prompts/music/README.md)), exported byte for byte into `frontend/public/assets/audio/`, and registered in the asset manifest. See [`docs/music-and-sounds.md`](music-and-sounds.md) for provenance and approval status.
 
 | Source file | Runtime file | Manifest ID | Plays when (from the music briefs) |
 |---|---|---|---|
@@ -63,13 +63,14 @@ All five tracks: MP3, 44.1 kHz stereo, 320 kb/s, 30.04 s, 1 201 632 bytes each, 
 
 The briefs ask for 96 s, 64 s and 48 s takes; the delivered files are 30 s. They loop, so the loop seam is audible on long play. The README still lists every track as `not tested`, so fit review and team approval are pending.
 
+## Sound effects — `assets/sound_effects/` (source) → `frontend/public/assets/sfx/` (runtime)
+
+65 CC0 OGG effects from Kenney's Interface Sounds, UI Audio, Digital Audio, RPG Audio, Impact Sounds and Sci-Fi Sounds packs. Each file has a mnemonic name, a manifest entry `sfx.<name>` in both asset manifests, and a mapping in [`assets/sound_effects/README.md`](../assets/sound_effects/README.md). The shopping-list prompt that identified the needed effects is in [`prompts/sound-effects/README.md`](../prompts/sound-effects/README.md), and the combined overview is in [`docs/music-and-sounds.md`](music-and-sounds.md). They are played through `audioManager.sfx()`, with music and effects switched independently in the HUD audio menu and Settings.
+
 ## Missing resources (silent fallbacks)
 
 | Category | Status | Fallback |
 |---|---|---|
-| Interaction sound effects | None in the repository | `audioManager.sfx()` is a silent hook called by every toast type; add files and map them there |
-| Puzzle success / failure sounds | None | Same hook (`success`, `error`) |
-| Notification / transmission sound | None | Same hook (`ui`, `warning`, `transmission`) |
 | Room ambience separate from music | None | Music only |
 | Doctor Victor portrait | None, and pending team design | Signal glyph in a framed badge |
 | Main-menu / ending artwork | None dedicated | Room 1 and Room 3 art, scaled so the letterbox falls off screen |
@@ -78,5 +79,5 @@ The briefs ask for 96 s, 64 s and 48 s takes; the delivered files are 30 s. They
 ## Unused or legacy assets
 
 - `frontend/src/components/SceneBackdrop.tsx` (vector placeholder rooms) is now used only when a room image fails to load.
-- `backend/app/content/asset-manifest.json` still has `null` paths. It is the backend's content validation manifest, and the frontend does not read it. It was not changed (backend contract).
+- `backend/app/content/asset-manifest.json` and `frontend/public/asset-manifest.json` are byte-identical and include paths for the room scenes, icons, music and sound effects. The backend copy is the content-validation manifest; the frontend reads the public copy.
 - `docs/screenshots/*` from earlier rounds are kept; the new screenshots are prefixed `redesign-`.

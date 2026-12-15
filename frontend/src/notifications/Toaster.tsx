@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { audioManager } from '../audio/audioManager'
 import Icon, { type IconName } from '../ui/Icon'
 import { TOAST_DURATION, useNotificationState, useNotifications, type Toast, type ToastTone } from './NotificationProvider'
 
@@ -58,7 +59,7 @@ function ToastCard({ toast }: { toast: Toast }) {
         <strong className="toast-title">{toast.title}</strong>
         {toast.message && <span className="toast-message">{toast.message}</span>}
       </span>
-      <button type="button" className="toast-close" onClick={() => dismiss(toast.id)} aria-label={`Dismiss ${toast.title}`}>
+      <button type="button" className="toast-close" onClick={() => { audioManager.sfx('ui_back'); dismiss(toast.id) }} aria-label={`Dismiss ${toast.title}`}>
         <Icon name="close" size={14} />
       </button>
       {!toast.sticky && <span key={toast.revision} className="toast-timer" style={{ animationDuration: `${TOAST_DURATION[toast.tone]}ms` }} aria-hidden="true" />}

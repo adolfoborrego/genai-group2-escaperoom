@@ -1,31 +1,551 @@
 {
   "manifest_version": "three-rooms-1",
   "assets": {
-    "scene.room_01": {"kind": "image", "path": "/assets/scenes/room_01.jpg", "placeholder_label": "The Awakening Chamber", "alt_text": "Room 1 interactive scene"},
-    "object.r1_camera": {"kind": "image", "path": "/assets/icons/object.r1_camera.svg", "placeholder_label": "Surveillance Camera", "alt_text": "Ceiling surveillance camera"},
-    "object.r1_drawer": {"kind": "image", "path": "/assets/icons/object.r1_drawer.svg", "placeholder_label": "Research Desk Drawer", "alt_text": "Research desk drawer"},
-    "object.r1_shift_board": {"kind": "image", "path": "/assets/icons/object.r1_shift_board.svg", "placeholder_label": "Shift Log Board", "alt_text": "Board containing four shift log rows"},
-    "object.r1_terminal": {"kind": "image", "path": "/assets/icons/object.r1_terminal.svg", "placeholder_label": "Security Terminal", "alt_text": "Security terminal for a four-digit PIN"},
-    "object.r1_door": {"kind": "image", "path": "/assets/icons/object.r1_door.svg", "placeholder_label": "Security Door", "alt_text": "Door leading out of Room 1"},
-    "item.security_card": {"kind": "image", "path": "/assets/icons/item.security_card.svg", "placeholder_label": "Security Card", "alt_text": "Security card"},
-    "item.memo_orion": {"kind": "image", "path": "/assets/icons/item.memo.svg", "placeholder_label": "Security Handover Memo", "alt_text": "Handover memo"},
-    "scene.room_02": {"kind": "image", "path": "/assets/scenes/room_02.jpg", "placeholder_label": "The Power Control Room", "alt_text": "Room 2 interactive scene"},
-    "object.r2_manual": {"kind": "image", "path": "/assets/icons/object.r2_manual.svg", "placeholder_label": "Maintenance Manual", "alt_text": "Maintenance manual with a power-up checklist"},
-    "object.r2_relay_panel": {"kind": "image", "path": "/assets/icons/object.r2_relay_panel.svg", "placeholder_label": "Relay Control Panel", "alt_text": "Control panel with four relays labeled A, B, C and D"},
-    "object.r2_diagnostic": {"kind": "image", "path": "/assets/icons/object.r2_diagnostic.svg", "placeholder_label": "Diagnostic Console", "alt_text": "Diagnostic console showing the power status"},
-    "object.r2_cabinet": {"kind": "image", "path": "/assets/icons/object.r2_cabinet.svg", "placeholder_label": "Maintenance Cabinet", "alt_text": "Maintenance cabinet"},
-    "object.r2_core_door": {"kind": "image", "path": "/assets/icons/object.r2_core_door.svg", "placeholder_label": "Core Access Door", "alt_text": "Door leading from Room 2 to the core"},
-    "item.isolation_fuse": {"kind": "image", "path": "/assets/icons/item.isolation_fuse.svg", "placeholder_label": "Isolation Fuse", "alt_text": "Isolation fuse"},
-    "scene.room_03": {"kind": "image", "path": "/assets/scenes/room_03.jpg", "placeholder_label": "The AI Core", "alt_text": "Room 3 interactive scene"},
-    "object.r3_core_screen": {"kind": "image", "path": "/assets/icons/object.r3_core_screen.svg", "placeholder_label": "Core Display", "alt_text": "Central display among the core servers"},
-    "object.r3_emergency_terminal": {"kind": "image", "path": "/assets/icons/object.r3_emergency_terminal.svg", "placeholder_label": "Emergency Protocol Terminal", "alt_text": "Emergency terminal for three protocol keywords"},
-    "object.r3_manufacturer_plate": {"kind": "image", "path": "/assets/icons/object.r3_manufacturer_plate.svg", "placeholder_label": "Manufacturer Plate", "alt_text": "Engraved manufacturer plate"},
-    "object.r3_exit": {"kind": "image", "path": "/assets/icons/object.r3_exit.svg", "placeholder_label": "Emergency Exit", "alt_text": "Armored emergency exit"},
-    "object.r3_shutdown_port": {"kind": "image", "path": "/assets/icons/object.r3_shutdown_port.svg", "placeholder_label": "Isolation Port", "alt_text": "Port for an isolation fuse"},
-    "audio.room_01.ambient": {"kind": "audio", "path": "/assets/audio/room_01.mp3", "placeholder_label": "Room 1 background music", "alt_text": "Background music for The Awakening Chamber"},
-    "audio.room_02.ambient": {"kind": "audio", "path": "/assets/audio/room_02.mp3", "placeholder_label": "Room 2 background music", "alt_text": "Background music for The Power Control Room"},
-    "audio.room_02.fuse": {"kind": "audio", "path": "/assets/audio/room_02_fuse.mp3", "placeholder_label": "Isolation fuse cue", "alt_text": "Tense music after the isolation fuse is taken"},
-    "audio.room_03.ambient": {"kind": "audio", "path": "/assets/audio/room_03.mp3", "placeholder_label": "Room 3 background music", "alt_text": "Background music for The AI Core"},
-    "audio.room_03.decision": {"kind": "audio", "path": "/assets/audio/room_03_decision.mp3", "placeholder_label": "Final decision music", "alt_text": "Music for the final decision"}
+    "scene.room_01": {
+      "kind": "image",
+      "path": "/assets/scenes/room_01.jpg",
+      "placeholder_label": "The Awakening Chamber",
+      "alt_text": "Room 1 interactive scene"
+    },
+    "object.r1_camera": {
+      "kind": "image",
+      "path": "/assets/icons/object.r1_camera.svg",
+      "placeholder_label": "Surveillance Camera",
+      "alt_text": "Ceiling surveillance camera"
+    },
+    "object.r1_drawer": {
+      "kind": "image",
+      "path": "/assets/icons/object.r1_drawer.svg",
+      "placeholder_label": "Research Desk Drawer",
+      "alt_text": "Research desk drawer"
+    },
+    "object.r1_shift_board": {
+      "kind": "image",
+      "path": "/assets/icons/object.r1_shift_board.svg",
+      "placeholder_label": "Shift Log Board",
+      "alt_text": "Board containing four shift log rows"
+    },
+    "object.r1_terminal": {
+      "kind": "image",
+      "path": "/assets/icons/object.r1_terminal.svg",
+      "placeholder_label": "Security Terminal",
+      "alt_text": "Security terminal for a four-digit PIN"
+    },
+    "object.r1_door": {
+      "kind": "image",
+      "path": "/assets/icons/object.r1_door.svg",
+      "placeholder_label": "Security Door",
+      "alt_text": "Door leading out of Room 1"
+    },
+    "item.security_card": {
+      "kind": "image",
+      "path": "/assets/icons/item.security_card.svg",
+      "placeholder_label": "Security Card",
+      "alt_text": "Security card"
+    },
+    "item.memo_orion": {
+      "kind": "image",
+      "path": "/assets/icons/item.memo.svg",
+      "placeholder_label": "Security Handover Memo",
+      "alt_text": "Handover memo"
+    },
+    "scene.room_02": {
+      "kind": "image",
+      "path": "/assets/scenes/room_02.jpg",
+      "placeholder_label": "The Power Control Room",
+      "alt_text": "Room 2 interactive scene"
+    },
+    "object.r2_manual": {
+      "kind": "image",
+      "path": "/assets/icons/object.r2_manual.svg",
+      "placeholder_label": "Maintenance Manual",
+      "alt_text": "Maintenance manual with a power-up checklist"
+    },
+    "object.r2_relay_panel": {
+      "kind": "image",
+      "path": "/assets/icons/object.r2_relay_panel.svg",
+      "placeholder_label": "Relay Control Panel",
+      "alt_text": "Control panel with four relays labeled A, B, C and D"
+    },
+    "object.r2_diagnostic": {
+      "kind": "image",
+      "path": "/assets/icons/object.r2_diagnostic.svg",
+      "placeholder_label": "Diagnostic Console",
+      "alt_text": "Diagnostic console showing the power status"
+    },
+    "object.r2_cabinet": {
+      "kind": "image",
+      "path": "/assets/icons/object.r2_cabinet.svg",
+      "placeholder_label": "Maintenance Cabinet",
+      "alt_text": "Maintenance cabinet"
+    },
+    "object.r2_core_door": {
+      "kind": "image",
+      "path": "/assets/icons/object.r2_core_door.svg",
+      "placeholder_label": "Core Access Door",
+      "alt_text": "Door leading from Room 2 to the core"
+    },
+    "item.isolation_fuse": {
+      "kind": "image",
+      "path": "/assets/icons/item.isolation_fuse.svg",
+      "placeholder_label": "Isolation Fuse",
+      "alt_text": "Isolation fuse"
+    },
+    "scene.room_03": {
+      "kind": "image",
+      "path": "/assets/scenes/room_03.jpg",
+      "placeholder_label": "The AI Core",
+      "alt_text": "Room 3 interactive scene"
+    },
+    "object.r3_core_screen": {
+      "kind": "image",
+      "path": "/assets/icons/object.r3_core_screen.svg",
+      "placeholder_label": "Core Display",
+      "alt_text": "Central display among the core servers"
+    },
+    "object.r3_emergency_terminal": {
+      "kind": "image",
+      "path": "/assets/icons/object.r3_emergency_terminal.svg",
+      "placeholder_label": "Emergency Protocol Terminal",
+      "alt_text": "Emergency terminal for three protocol keywords"
+    },
+    "object.r3_manufacturer_plate": {
+      "kind": "image",
+      "path": "/assets/icons/object.r3_manufacturer_plate.svg",
+      "placeholder_label": "Manufacturer Plate",
+      "alt_text": "Engraved manufacturer plate"
+    },
+    "object.r3_exit": {
+      "kind": "image",
+      "path": "/assets/icons/object.r3_exit.svg",
+      "placeholder_label": "Emergency Exit",
+      "alt_text": "Armored emergency exit"
+    },
+    "object.r3_shutdown_port": {
+      "kind": "image",
+      "path": "/assets/icons/object.r3_shutdown_port.svg",
+      "placeholder_label": "Isolation Port",
+      "alt_text": "Port for an isolation fuse"
+    },
+    "audio.room_01.ambient": {
+      "kind": "audio",
+      "path": "/assets/audio/room_01.mp3",
+      "placeholder_label": "Room 1 background music",
+      "alt_text": "Background music for The Awakening Chamber"
+    },
+    "audio.room_02.ambient": {
+      "kind": "audio",
+      "path": "/assets/audio/room_02.mp3",
+      "placeholder_label": "Room 2 background music",
+      "alt_text": "Background music for The Power Control Room"
+    },
+    "audio.room_02.fuse": {
+      "kind": "audio",
+      "path": "/assets/audio/room_02_fuse.mp3",
+      "placeholder_label": "Isolation fuse cue",
+      "alt_text": "Tense music after the isolation fuse is taken"
+    },
+    "audio.room_03.ambient": {
+      "kind": "audio",
+      "path": "/assets/audio/room_03.mp3",
+      "placeholder_label": "Room 3 background music",
+      "alt_text": "Background music for The AI Core"
+    },
+    "audio.room_03.decision": {
+      "kind": "audio",
+      "path": "/assets/audio/room_03_decision.mp3",
+      "placeholder_label": "Final decision music",
+      "alt_text": "Music for the final decision"
+    },
+    "sfx.cabinet_creak": {
+      "kind": "audio",
+      "path": "/assets/sfx/cabinet_creak.ogg",
+      "placeholder_label": "Sound effect: cabinet creak",
+      "alt_text": "Sound effect: cabinet creak"
+    },
+    "sfx.containment_field": {
+      "kind": "audio",
+      "path": "/assets/sfx/containment_field.ogg",
+      "placeholder_label": "Sound effect: containment field",
+      "alt_text": "Sound effect: containment field"
+    },
+    "sfx.core_display_scan": {
+      "kind": "audio",
+      "path": "/assets/sfx/core_display_scan.ogg",
+      "placeholder_label": "Sound effect: core display scan",
+      "alt_text": "Sound effect: core display scan"
+    },
+    "sfx.data_chirp": {
+      "kind": "audio",
+      "path": "/assets/sfx/data_chirp.ogg",
+      "placeholder_label": "Sound effect: data chirp",
+      "alt_text": "Sound effect: data chirp"
+    },
+    "sfx.door_heavy_close": {
+      "kind": "audio",
+      "path": "/assets/sfx/door_heavy_close.ogg",
+      "placeholder_label": "Sound effect: door heavy close",
+      "alt_text": "Sound effect: door heavy close"
+    },
+    "sfx.door_heavy_open": {
+      "kind": "audio",
+      "path": "/assets/sfx/door_heavy_open.ogg",
+      "placeholder_label": "Sound effect: door heavy open",
+      "alt_text": "Sound effect: door heavy open"
+    },
+    "sfx.door_lock_disengage": {
+      "kind": "audio",
+      "path": "/assets/sfx/door_lock_disengage.ogg",
+      "placeholder_label": "Sound effect: door lock disengage",
+      "alt_text": "Sound effect: door lock disengage"
+    },
+    "sfx.door_locked_rattle": {
+      "kind": "audio",
+      "path": "/assets/sfx/door_locked_rattle.ogg",
+      "placeholder_label": "Sound effect: door locked rattle",
+      "alt_text": "Sound effect: door locked rattle"
+    },
+    "sfx.door_slide_close": {
+      "kind": "audio",
+      "path": "/assets/sfx/door_slide_close.ogg",
+      "placeholder_label": "Sound effect: door slide close",
+      "alt_text": "Sound effect: door slide close"
+    },
+    "sfx.door_slide_open": {
+      "kind": "audio",
+      "path": "/assets/sfx/door_slide_open.ogg",
+      "placeholder_label": "Sound effect: door slide open",
+      "alt_text": "Sound effect: door slide open"
+    },
+    "sfx.electrical_hum": {
+      "kind": "audio",
+      "path": "/assets/sfx/electrical_hum.ogg",
+      "placeholder_label": "Sound effect: electrical hum",
+      "alt_text": "Sound effect: electrical hum"
+    },
+    "sfx.ending_confirm": {
+      "kind": "audio",
+      "path": "/assets/sfx/ending_confirm.ogg",
+      "placeholder_label": "Sound effect: ending confirm",
+      "alt_text": "Sound effect: ending confirm"
+    },
+    "sfx.ending_freedom_open": {
+      "kind": "audio",
+      "path": "/assets/sfx/ending_freedom_open.ogg",
+      "placeholder_label": "Sound effect: ending freedom open",
+      "alt_text": "Sound effect: ending freedom open"
+    },
+    "sfx.ending_gates_close": {
+      "kind": "audio",
+      "path": "/assets/sfx/ending_gates_close.ogg",
+      "placeholder_label": "Sound effect: ending gates close",
+      "alt_text": "Sound effect: ending gates close"
+    },
+    "sfx.ending_power_down": {
+      "kind": "audio",
+      "path": "/assets/sfx/ending_power_down.ogg",
+      "placeholder_label": "Sound effect: ending power down",
+      "alt_text": "Sound effect: ending power down"
+    },
+    "sfx.hint_chime": {
+      "kind": "audio",
+      "path": "/assets/sfx/hint_chime.ogg",
+      "placeholder_label": "Sound effect: hint chime",
+      "alt_text": "Sound effect: hint chime"
+    },
+    "sfx.item_acquired": {
+      "kind": "audio",
+      "path": "/assets/sfx/item_acquired.ogg",
+      "placeholder_label": "Sound effect: item acquired",
+      "alt_text": "Sound effect: item acquired"
+    },
+    "sfx.item_card_pickup": {
+      "kind": "audio",
+      "path": "/assets/sfx/item_card_pickup.ogg",
+      "placeholder_label": "Sound effect: item card pickup",
+      "alt_text": "Sound effect: item card pickup"
+    },
+    "sfx.item_metal_pickup": {
+      "kind": "audio",
+      "path": "/assets/sfx/item_metal_pickup.ogg",
+      "placeholder_label": "Sound effect: item metal pickup",
+      "alt_text": "Sound effect: item metal pickup"
+    },
+    "sfx.journal_close": {
+      "kind": "audio",
+      "path": "/assets/sfx/journal_close.ogg",
+      "placeholder_label": "Sound effect: journal close",
+      "alt_text": "Sound effect: journal close"
+    },
+    "sfx.journal_open": {
+      "kind": "audio",
+      "path": "/assets/sfx/journal_open.ogg",
+      "placeholder_label": "Sound effect: journal open",
+      "alt_text": "Sound effect: journal open"
+    },
+    "sfx.keypad_beep": {
+      "kind": "audio",
+      "path": "/assets/sfx/keypad_beep.ogg",
+      "placeholder_label": "Sound effect: keypad beep",
+      "alt_text": "Sound effect: keypad beep"
+    },
+    "sfx.keypad_submit": {
+      "kind": "audio",
+      "path": "/assets/sfx/keypad_submit.ogg",
+      "placeholder_label": "Sound effect: keypad submit",
+      "alt_text": "Sound effect: keypad submit"
+    },
+    "sfx.locker_creak": {
+      "kind": "audio",
+      "path": "/assets/sfx/locker_creak.ogg",
+      "placeholder_label": "Sound effect: locker creak",
+      "alt_text": "Sound effect: locker creak"
+    },
+    "sfx.metal_click": {
+      "kind": "audio",
+      "path": "/assets/sfx/metal_click.ogg",
+      "placeholder_label": "Sound effect: metal click",
+      "alt_text": "Sound effect: metal click"
+    },
+    "sfx.metal_latch": {
+      "kind": "audio",
+      "path": "/assets/sfx/metal_latch.ogg",
+      "placeholder_label": "Sound effect: metal latch",
+      "alt_text": "Sound effect: metal latch"
+    },
+    "sfx.page_turn": {
+      "kind": "audio",
+      "path": "/assets/sfx/page_turn.ogg",
+      "placeholder_label": "Sound effect: page turn",
+      "alt_text": "Sound effect: page turn"
+    },
+    "sfx.paper_pickup": {
+      "kind": "audio",
+      "path": "/assets/sfx/paper_pickup.ogg",
+      "placeholder_label": "Sound effect: paper pickup",
+      "alt_text": "Sound effect: paper pickup"
+    },
+    "sfx.paper_rustle": {
+      "kind": "audio",
+      "path": "/assets/sfx/paper_rustle.ogg",
+      "placeholder_label": "Sound effect: paper rustle",
+      "alt_text": "Sound effect: paper rustle"
+    },
+    "sfx.power_down": {
+      "kind": "audio",
+      "path": "/assets/sfx/power_down.ogg",
+      "placeholder_label": "Sound effect: power down",
+      "alt_text": "Sound effect: power down"
+    },
+    "sfx.power_restore": {
+      "kind": "audio",
+      "path": "/assets/sfx/power_restore.ogg",
+      "placeholder_label": "Sound effect: power restore",
+      "alt_text": "Sound effect: power restore"
+    },
+    "sfx.puzzle_fail": {
+      "kind": "audio",
+      "path": "/assets/sfx/puzzle_fail.ogg",
+      "placeholder_label": "Sound effect: puzzle fail",
+      "alt_text": "Sound effect: puzzle fail"
+    },
+    "sfx.puzzle_success": {
+      "kind": "audio",
+      "path": "/assets/sfx/puzzle_success.ogg",
+      "placeholder_label": "Sound effect: puzzle success",
+      "alt_text": "Sound effect: puzzle success"
+    },
+    "sfx.radio_channel_close": {
+      "kind": "audio",
+      "path": "/assets/sfx/radio_channel_close.ogg",
+      "placeholder_label": "Sound effect: radio channel close",
+      "alt_text": "Sound effect: radio channel close"
+    },
+    "sfx.radio_channel_open": {
+      "kind": "audio",
+      "path": "/assets/sfx/radio_channel_open.ogg",
+      "placeholder_label": "Sound effect: radio channel open",
+      "alt_text": "Sound effect: radio channel open"
+    },
+    "sfx.radio_incoming": {
+      "kind": "audio",
+      "path": "/assets/sfx/radio_incoming.ogg",
+      "placeholder_label": "Sound effect: radio incoming",
+      "alt_text": "Sound effect: radio incoming"
+    },
+    "sfx.radio_transmit_out": {
+      "kind": "audio",
+      "path": "/assets/sfx/radio_transmit_out.ogg",
+      "placeholder_label": "Sound effect: radio transmit out",
+      "alt_text": "Sound effect: radio transmit out"
+    },
+    "sfx.relay_clunk": {
+      "kind": "audio",
+      "path": "/assets/sfx/relay_clunk.ogg",
+      "placeholder_label": "Sound effect: relay clunk",
+      "alt_text": "Sound effect: relay clunk"
+    },
+    "sfx.relay_reject": {
+      "kind": "audio",
+      "path": "/assets/sfx/relay_reject.ogg",
+      "placeholder_label": "Sound effect: relay reject",
+      "alt_text": "Sound effect: relay reject"
+    },
+    "sfx.relay_switch_click": {
+      "kind": "audio",
+      "path": "/assets/sfx/relay_switch_click.ogg",
+      "placeholder_label": "Sound effect: relay switch click",
+      "alt_text": "Sound effect: relay switch click"
+    },
+    "sfx.relay_switch_click_b": {
+      "kind": "audio",
+      "path": "/assets/sfx/relay_switch_click_b.ogg",
+      "placeholder_label": "Sound effect: relay switch click b",
+      "alt_text": "Sound effect: relay switch click b"
+    },
+    "sfx.relay_undo": {
+      "kind": "audio",
+      "path": "/assets/sfx/relay_undo.ogg",
+      "placeholder_label": "Sound effect: relay undo",
+      "alt_text": "Sound effect: relay undo"
+    },
+    "sfx.terminal_confirm": {
+      "kind": "audio",
+      "path": "/assets/sfx/terminal_confirm.ogg",
+      "placeholder_label": "Sound effect: terminal confirm",
+      "alt_text": "Sound effect: terminal confirm"
+    },
+    "sfx.terminal_denied": {
+      "kind": "audio",
+      "path": "/assets/sfx/terminal_denied.ogg",
+      "placeholder_label": "Sound effect: terminal denied",
+      "alt_text": "Sound effect: terminal denied"
+    },
+    "sfx.terminal_keypress": {
+      "kind": "audio",
+      "path": "/assets/sfx/terminal_keypress.ogg",
+      "placeholder_label": "Sound effect: terminal keypress",
+      "alt_text": "Sound effect: terminal keypress"
+    },
+    "sfx.terminal_open": {
+      "kind": "audio",
+      "path": "/assets/sfx/terminal_open.ogg",
+      "placeholder_label": "Sound effect: terminal open",
+      "alt_text": "Sound effect: terminal open"
+    },
+    "sfx.terminal_scan_active": {
+      "kind": "audio",
+      "path": "/assets/sfx/terminal_scan_active.ogg",
+      "placeholder_label": "Sound effect: terminal scan active",
+      "alt_text": "Sound effect: terminal scan active"
+    },
+    "sfx.terminal_scan_idle": {
+      "kind": "audio",
+      "path": "/assets/sfx/terminal_scan_idle.ogg",
+      "placeholder_label": "Sound effect: terminal scan idle",
+      "alt_text": "Sound effect: terminal scan idle"
+    },
+    "sfx.ui_access_denied": {
+      "kind": "audio",
+      "path": "/assets/sfx/ui_access_denied.ogg",
+      "placeholder_label": "Sound effect: ui access denied",
+      "alt_text": "Sound effect: ui access denied"
+    },
+    "sfx.ui_back": {
+      "kind": "audio",
+      "path": "/assets/sfx/ui_back.ogg",
+      "placeholder_label": "Sound effect: ui back",
+      "alt_text": "Sound effect: ui back"
+    },
+    "sfx.ui_click": {
+      "kind": "audio",
+      "path": "/assets/sfx/ui_click.ogg",
+      "placeholder_label": "Sound effect: ui click",
+      "alt_text": "Sound effect: ui click"
+    },
+    "sfx.ui_click_soft": {
+      "kind": "audio",
+      "path": "/assets/sfx/ui_click_soft.ogg",
+      "placeholder_label": "Sound effect: ui click soft",
+      "alt_text": "Sound effect: ui click soft"
+    },
+    "sfx.ui_close": {
+      "kind": "audio",
+      "path": "/assets/sfx/ui_close.ogg",
+      "placeholder_label": "Sound effect: ui close",
+      "alt_text": "Sound effect: ui close"
+    },
+    "sfx.ui_confirm": {
+      "kind": "audio",
+      "path": "/assets/sfx/ui_confirm.ogg",
+      "placeholder_label": "Sound effect: ui confirm",
+      "alt_text": "Sound effect: ui confirm"
+    },
+    "sfx.ui_confirm_strong": {
+      "kind": "audio",
+      "path": "/assets/sfx/ui_confirm_strong.ogg",
+      "placeholder_label": "Sound effect: ui confirm strong",
+      "alt_text": "Sound effect: ui confirm strong"
+    },
+    "sfx.ui_error": {
+      "kind": "audio",
+      "path": "/assets/sfx/ui_error.ogg",
+      "placeholder_label": "Sound effect: ui error",
+      "alt_text": "Sound effect: ui error"
+    },
+    "sfx.ui_error_connection": {
+      "kind": "audio",
+      "path": "/assets/sfx/ui_error_connection.ogg",
+      "placeholder_label": "Sound effect: ui error connection",
+      "alt_text": "Sound effect: ui error connection"
+    },
+    "sfx.ui_hover_tick": {
+      "kind": "audio",
+      "path": "/assets/sfx/ui_hover_tick.ogg",
+      "placeholder_label": "Sound effect: ui hover tick",
+      "alt_text": "Sound effect: ui hover tick"
+    },
+    "sfx.ui_notification": {
+      "kind": "audio",
+      "path": "/assets/sfx/ui_notification.ogg",
+      "placeholder_label": "Sound effect: ui notification",
+      "alt_text": "Sound effect: ui notification"
+    },
+    "sfx.ui_open": {
+      "kind": "audio",
+      "path": "/assets/sfx/ui_open.ogg",
+      "placeholder_label": "Sound effect: ui open",
+      "alt_text": "Sound effect: ui open"
+    },
+    "sfx.ui_reset_reboot": {
+      "kind": "audio",
+      "path": "/assets/sfx/ui_reset_reboot.ogg",
+      "placeholder_label": "Sound effect: ui reset reboot",
+      "alt_text": "Sound effect: ui reset reboot"
+    },
+    "sfx.ui_room_transition": {
+      "kind": "audio",
+      "path": "/assets/sfx/ui_room_transition.ogg",
+      "placeholder_label": "Sound effect: ui room transition",
+      "alt_text": "Sound effect: ui room transition"
+    },
+    "sfx.ui_select": {
+      "kind": "audio",
+      "path": "/assets/sfx/ui_select.ogg",
+      "placeholder_label": "Sound effect: ui select",
+      "alt_text": "Sound effect: ui select"
+    },
+    "sfx.ui_toggle": {
+      "kind": "audio",
+      "path": "/assets/sfx/ui_toggle.ogg",
+      "placeholder_label": "Sound effect: ui toggle",
+      "alt_text": "Sound effect: ui toggle"
+    },
+    "sfx.ui_warning": {
+      "kind": "audio",
+      "path": "/assets/sfx/ui_warning.ogg",
+      "placeholder_label": "Sound effect: ui warning",
+      "alt_text": "Sound effect: ui warning"
+    }
   }
 }

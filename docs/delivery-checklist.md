@@ -19,7 +19,7 @@
 - [ ] Reconcile the dataset's example contexts with runtime authorized context before comparing runs; then compare any new prompt version on the same fixed cases. Do not claim `v2`/`v3` experiments until they exist.
 - [ ] Name the ten students or actual participating team members, their responsibilities, evidence links, and review/approval roles. [P1–P10](development-roadmap.md) are unassigned slots, not proof of individual work.
 - [ ] Record which GenAI tools each person actually used, for what task, with artifact/provenance and rights where relevant. The repository currently proves an adapter, mock tests, prompt drafts, and historical browser QA, not generated final assets or live LLM evaluation.
-- [ ] Obtain team approval for Doctor Victor's final creative content and any final visuals/audio before claiming them complete. Five music prompts are marked `not tested` and no music asset is present.
+- [ ] Obtain team approval for Doctor Victor's final creative content and any final visuals/audio before claiming them complete. Five music tracks and 65 CC0 sound effects are present and wired, but the music remains `not tested` and fit/approval evidence is pending (see [music and sounds](music-and-sounds.md)).
 - [ ] Prepare the final academic PDF and slides with title, members, links, run instructions, architecture, design, verified GenAI use, prompt evidence, division of work, tests and limitations, as described in [GDD §15](game-design.md). No such final PDF or slide deck was verified in this repository.
 
 ## Repository and configuration review

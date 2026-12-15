@@ -28,7 +28,7 @@ export default function TitleScreen({ status, error, onStart }: Props) {
             {status === 'loading' ? 'Establishing session…' : 'Enter facility'}
           </button>
         )}
-        <p className="title-note">Best with sound on. Music can be muted at any time.</p>
+        <p className="title-note">Best with sound on. Music and sound effects can be toggled independently in-game.</p>
       </section>
     </main>
   )

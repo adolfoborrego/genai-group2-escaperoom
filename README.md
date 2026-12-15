@@ -119,7 +119,7 @@ If your virtual environment is at the repository root, replace `backend\.venv\Sc
 - Only the hint control raises the hint level. Chat can repeat a hint already approved for the current room.
 - Story copy remains draft. Doctor Victor now has a provisional concise response style and contextual event lines, but his final personality, role, backstory, voice and three optional lore documents still await team approval.
 - The proposed trust system is not implemented.
-- Room art, object icons and five music tracks are wired through `frontend/public/asset-manifest.json` (see [asset inventory](docs/asset-inventory.md)). The tracks are 30 s loops that have not been fit-tested against `prompts/music/`. There are no sound effects, and Doctor Victor has no portrait. The backend content manifest still has empty paths and is used only for validation.
+- Room art, object icons, five music tracks and 65 CC0 sound effects are wired through `frontend/public/asset-manifest.json` (see [asset inventory](docs/asset-inventory.md) and [`assets/sound_effects/README.md`](assets/sound_effects/README.md)). The music tracks are 30 s loops that have not been fit-tested against `prompts/music/`. Doctor Victor has no portrait.
 - No live provider has been evaluated, so its dialogue quality and consistency are unknown.
 
 ## Documentation
@@ -127,6 +127,7 @@ If your virtual environment is at the repository root, replace `backend\.venv\Sc
 - [Three-room contract](docs/three-room-contract.md): what the code does; it takes precedence over earlier proposals.
 - [Decisions](docs/decisions.md): accepted, pending, and open decisions.
 - [Test report](docs/test-report.md): verification results.
+- [Music and sounds](docs/music-and-sounds.md): music/sound-effect sources, prompts, tools, mapping and approval status.
 - [Technical architecture](docs/technical-architecture.md) and [module boundaries](docs/module-boundaries.md).
 - [Game design document](docs/game-design.md): original design, kept for reference; it contains puzzle solutions and superseded character content.
 - [Repository rules](AGENTS.md).

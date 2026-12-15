@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { audioManager } from '../audio/audioManager'
 import type { EndingChoiceId, EndingChoiceInteraction, EndingChoiceView } from '../types/game'
 import Icon from '../ui/Icon'
 import { useDialog } from './useDialog'
@@ -14,7 +15,7 @@ interface Props {
 
 export default function EndingChoiceModal({ interaction, choices, busy, notice, onClose, onChoose }: Props) {
   const [confirmingId, setConfirmingId] = useState<EndingChoiceId | null>(null)
-  const dialogRef = useDialog(onClose, busy)
+  const dialogRef = useDialog(() => { if (!busy) { audioManager.sfx('ui_close'); onClose() } }, busy)
   const backRef = useRef<HTMLButtonElement>(null)
   const choiceRefs = useRef(new Map<EndingChoiceId, HTMLButtonElement>())
   const lastConfirming = useRef<EndingChoiceId | null>(null)
@@ -34,15 +35,19 @@ export default function EndingChoiceModal({ interaction, choices, busy, notice, 
   async function choose(choice: EndingChoiceView, confirmed: boolean) {
     if (busy) return
     if (choice.requires_confirmation && !confirmed) {
+      audioManager.sfx('ui_warning')
       setConfirmingId(choice.id)
       return
     }
+    audioManager.sfx(confirmed ? 'ending_confirm' : 'ui_click')
     await onChoose(choice.id)
     setConfirmingId(null)
   }
 
   function close() {
-    if (!busy) onClose()
+    if (busy) return
+    audioManager.sfx('ui_close')
+    onClose()
   }
 
   return (
@@ -58,7 +63,7 @@ export default function EndingChoiceModal({ interaction, choices, busy, notice, 
           <>
             <p className="modal-warning" role="alert"><Icon name="warning" size={16} />{confirming.confirmation_text || `Confirm your choice: ${confirming.label}`}</p>
             <div className="modal-actions">
-              <button ref={backRef} type="button" className="secondary-button" onClick={() => { if (!busy) setConfirmingId(null) }} aria-disabled={busy}>Go back</button>
+              <button ref={backRef} type="button" className="secondary-button" onClick={() => { if (!busy) { audioManager.sfx('ui_back'); setConfirmingId(null) } }} aria-disabled={busy}>Go back</button>
               <button type="button" className="danger-button" onClick={() => void choose(confirming, true)} aria-disabled={busy}>
                 {busy ? 'Working…' : `Confirm: ${confirming.label}`}
               </button>

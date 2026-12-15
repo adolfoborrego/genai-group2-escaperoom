@@ -174,6 +174,31 @@ input::placeholder { color: var(--color-text-dim); }
 .hud-title { min-width: 0; display: grid; gap: 1px; }
 .hud-title h1 { font-family: var(--font-display); font-size: 17px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hud-controls { display: flex; align-items: center; gap: var(--space-2); }
+.audio-control { position: relative; }
+.audio-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 60;
+  display: grid; gap: 4px; min-width: 184px; padding: 6px;
+  border: 1px solid var(--color-line-strong); border-radius: var(--radius-panel);
+  background: var(--color-raised);
+  box-shadow: var(--outline-ink), 0 14px 32px rgb(0 0 0 / 55%);
+  animation: modal-in var(--t-fast) var(--ease);
+}
+.audio-menu-row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+  min-height: 34px; padding: 6px 10px;
+  border: 1px solid transparent; border-radius: var(--radius-control);
+  background: transparent; color: var(--color-text-soft);
+  font-size: 13px; font-weight: 600; text-align: left;
+}
+.audio-menu-row:hover { background: var(--color-surface); color: var(--color-text); }
+.audio-menu-row.is-on { color: var(--color-text); }
+.audio-toggle-state {
+  min-width: 30px; padding: 2px 7px;
+  border: 1px solid var(--color-line-strong); border-radius: 10px;
+  background: #0b1416; color: var(--color-text-dim);
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; text-align: center;
+}
+.audio-menu-row.is-on .audio-toggle-state { border-color: var(--color-accent); color: var(--color-accent); }
 .hud-button {
   position: relative;
   min-width: 36px; height: 36px;

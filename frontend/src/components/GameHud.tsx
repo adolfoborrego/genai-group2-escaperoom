@@ -1,4 +1,4 @@
-import type { Ref } from 'react'
+import { useEffect, useRef, useState, type Ref } from 'react'
 import { audioManager } from '../audio/audioManager'
 import { useAudioSettings } from '../audio/useAudio'
 import Icon from '../ui/Icon'
@@ -19,7 +19,42 @@ interface Props {
 /** Top bar: identity, current room, facility map and session controls. */
 export default function GameHud({ ref, scene, busy, commsOpen, unread, onMove, onToggleComms, onOpenSettings }: Props) {
   const audio = useAudioSettings()
-  const silent = audio.muted || audio.volume === 0
+  const [audioMenuOpen, setAudioMenuOpen] = useState(false)
+  const audioControlRef = useRef<HTMLDivElement>(null)
+  const audioButtonRef = useRef<HTMLButtonElement>(null)
+  const silent = (audio.muted || audio.volume === 0) && audio.sfxMuted
+
+  useEffect(() => {
+    if (!audioMenuOpen) return
+    const onPointer = (event: PointerEvent) => {
+      if (audioControlRef.current && !audioControlRef.current.contains(event.target as Node)) setAudioMenuOpen(false)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setAudioMenuOpen(false)
+        audioButtonRef.current?.focus()
+      }
+    }
+    window.addEventListener('pointerdown', onPointer)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('pointerdown', onPointer)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [audioMenuOpen])
+
+  function toggleMusic() {
+    audioManager.sfx('ui_toggle')
+    audioManager.setMuted(!audio.muted)
+  }
+
+  function toggleSfx() {
+    const nextMuted = !audio.sfxMuted
+    if (nextMuted) audioManager.sfx('ui_toggle')
+    audioManager.setSfxMuted(nextMuted)
+    if (!nextMuted) audioManager.sfx('ui_toggle')
+  }
+
   return (
     <header className="hud">
       <div className="hud-identity">
@@ -31,16 +66,48 @@ export default function GameHud({ ref, scene, busy, commsOpen, unread, onMove, o
       </div>
       <RoomMap rooms={scene.map} busy={busy} onMove={onMove} />
       <div className="hud-controls">
-        <button
-          type="button"
-          className={`hud-button ${audio.blocked && !silent ? 'is-attention' : ''}`}
-          onClick={() => audioManager.setMuted(!audio.muted)}
-          aria-pressed={audio.muted}
-          aria-label={audio.muted ? 'Unmute music' : 'Mute music'}
-          title={audio.blocked && !silent ? 'Music starts after your first click' : audio.muted ? 'Unmute music' : 'Mute music'}
-        >
-          <Icon name={silent ? 'muted' : 'volume'} />
-        </button>
+        <div className="audio-control" ref={audioControlRef}>
+          <button
+            ref={audioButtonRef}
+            type="button"
+            className={`hud-button ${audio.blocked && !silent ? 'is-attention' : ''}`}
+            onClick={() => {
+              audioManager.sfx('ui_click')
+              setAudioMenuOpen(!audioMenuOpen)
+            }}
+            aria-haspopup="true"
+            aria-expanded={audioMenuOpen}
+            aria-controls="audio-options-menu"
+            aria-label="Audio options"
+            title={audio.blocked && !silent ? 'Audio starts after your first click' : 'Audio options'}
+          >
+            <Icon name={silent ? 'muted' : 'volume'} />
+          </button>
+          {audioMenuOpen && (
+            <div className="audio-menu" id="audio-options-menu" role="group" aria-label="Audio options">
+              <button
+                type="button"
+                className={`audio-menu-row ${audio.muted ? '' : 'is-on'}`}
+                role="switch"
+                aria-checked={!audio.muted}
+                onClick={toggleMusic}
+              >
+                <span>Music</span>
+                <span className="audio-toggle-state">{audio.muted ? 'Off' : 'On'}</span>
+              </button>
+              <button
+                type="button"
+                className={`audio-menu-row ${audio.sfxMuted ? '' : 'is-on'}`}
+                role="switch"
+                aria-checked={!audio.sfxMuted}
+                onClick={toggleSfx}
+              >
+                <span>Sound effects</span>
+                <span className="audio-toggle-state">{audio.sfxMuted ? 'Off' : 'On'}</span>
+              </button>
+            </div>
+          )}
+        </div>
         <button type="button" className="hud-button" onClick={onOpenSettings} aria-label="Settings" title="Settings">
           <Icon name="settings" />
         </button>

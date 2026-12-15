@@ -1,3 +1,4 @@
+import { audioManager } from '../audio/audioManager'
 import Icon from '../ui/Icon'
 import type { MapRoomView, RoomId } from '../types/game'
 
@@ -17,7 +18,11 @@ export default function RoomMap({ rooms, busy, onMove }: Props) {
             <button
               type="button"
               className={`map-room ${room.current ? 'is-current' : ''} ${room.enabled ? '' : 'is-locked'}`}
-              onClick={() => { if (!busy && !room.current) onMove(room.room_id) }}
+              onClick={() => {
+                if (busy || room.current) return
+                if (room.enabled) audioManager.sfx('ui_click')
+                onMove(room.room_id)
+              }}
               aria-current={room.current ? 'location' : undefined}
               aria-disabled={busy || room.current}
               aria-label={`${room.name}: ${room.current ? 'you are here' : room.enabled ? 'go to room' : 'locked'}`}

@@ -63,6 +63,6 @@ Title (1280); room-entry banner (1280); Room 1 at 1920, 1440 and 1280, plus Room
 - **Not tested here:** Firefox and Safari (container query units and `color-mix` need current versions); a live LLM provider (mock mode only); real speakers, so loudness, loop seams and crossfade smoothness were not judged by ear.
 - **Autoplay blocked path.** The retry-on-gesture logic exists, but it was not reproduced: the title screen click always unlocks audio in Chromium.
 - **Music fit.** The 30 s takes are shorter than the 48–96 s briefs and loop audibly. `prompts/music/README.md` still marks them `not tested`.
-- **No sound effects.** The `sfx()` hook is silent until files are added.
+- **Sound effects added later.** This QA run predates the 65 CC0 sound effects and independent audio toggles; they are now wired (see [music and sounds](music-and-sounds.md)). Loudness and by-ear quality were not judged by this run.
 - **Backend tests** were not part of this run. No backend file changed.
 - **Doctor Victor portrait** remains a neutral signal badge until the team approves an appearance.

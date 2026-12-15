@@ -82,13 +82,13 @@ Monospace never carries paragraphs, dialogue or clues.
 
 | Component | File | Notes |
 |---|---|---|
-| HUD | `components/GameHud.tsx`, `RoomMap.tsx` | Identity, room title (receives focus on room change), map stepper (current / open / locked with lock glyph), mute, settings and comms toggle with unread badge |
+| HUD | `components/GameHud.tsx`, `RoomMap.tsx` | Identity, room title (receives focus on room change), map stepper (current / open / locked with lock glyph), audio options menu (independent music and sound-effects switches), settings and comms toggle with unread badge |
 | Context bar | `components/ContextBar.tsx` | Objective and door status; selected object icon, name, actions; persistent feedback line (`role=status`) |
 | Inventory | `components/InventoryPanel.tsx` | Six or more 46 px slots, 26 px icons, hover/focus tooltip, selected ring; selection is display only. Journal button with count |
 | Journal | `components/JournalModal.tsx` | Long clues as a document: index on the left, paper-tone page on the right; only the page scrolls |
 | Doctor Victor | `components/DoctorVictorChat.tsx` | Signal badge (no portrait until the team approves one), status (ready / open / transmitting / degraded), three-step hint meter and button, aligned message blocks, typing indicator, icon send button |
 | Puzzles and decision | `PuzzleModal.tsx`, `EndingChoiceModal.tsx` | Same modal shell with an eyebrow; PIN field styled as a terminal readout; relay keys in a monospace grid; decision modal with an amber top edge |
-| Settings | `SettingsModal.tsx` | Music volume slider, music on/off switch, reset session |
+| Settings | `SettingsModal.tsx` | Music volume slider, music on/off switch, sound-effects on/off switch, reset session |
 | Title / ending | `TitleScreen.tsx`, `EndingScreen.tsx` | Room 1 / Room 3 art as backdrop; the ending card's edge colour varies by outcome |
 
 ## Notifications (`frontend/src/notifications/`)
@@ -116,7 +116,7 @@ Different kinds of information use different presentation patterns:
 
 ## Audio (`frontend/src/audio/`)
 
-`audioManager` is a single module-level instance. `useMusic(track)` in `App` declares which track fits the current state; repeated values are ignored, so re-renders never restart music. A change crossfades over 1.2 s on an equal-power curve, so two tracks are never both at full level and there is no click at the seam. Paths come from the asset manifest; a missing entry or a failed load is silent. Volume (default 55 %) and mute are kept in `sessionStorage`. If the browser blocks autoplay, the manager retries on the next pointer or key press, and the mute button turns amber meanwhile. The title screen's "Enter facility" click normally unlocks audio before the first track. `sfx()` is a silent hook until sound-effect files exist.
+`audioManager` is a single module-level instance. `useMusic(track)` in `App` declares which track fits the current state; repeated values are ignored, so re-renders never restart music. A change crossfades over 1.2 s on an equal-power curve, so two tracks are never both at full level and there is no click at the seam. Paths come from the asset manifest; a missing entry or a failed load is silent. Volume (default 55 %), music mute and sound-effect mute are kept independently in `sessionStorage`. If the browser blocks autoplay, the manager retries on the next pointer or key press, and the audio button turns amber meanwhile. The title screen's "Enter facility" click normally unlocks audio before the first track. `sfx()` plays one-shot CC0 effects loaded from the asset manifest (`sfx.<name>`); music and effects can be switched independently in the HUD audio menu and Settings.
 
 ## Motion and accessibility
 

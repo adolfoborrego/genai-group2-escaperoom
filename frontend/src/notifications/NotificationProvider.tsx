@@ -24,6 +24,8 @@ export interface ToastInput {
   sticky?: boolean
   /** Optional image from the asset folder, e.g. an inventory item icon. */
   iconSrc?: string | null
+  /** Override the tone's sound effect; null keeps the toast silent. */
+  sfx?: SfxId | null
 }
 
 export interface Toast extends ToastInput {
@@ -64,7 +66,7 @@ export const TOAST_DURATION: Record<ToastTone, number> = {
 }
 const LEAVE_MS = 220
 const CINEMATIC_MS = 3200
-const SFX: Record<ToastTone, SfxId> = { info: 'ui', success: 'success', warning: 'warning', error: 'error', victor: 'transmission' }
+const SFX: Record<ToastTone, SfxId> = { info: 'ui_notification', success: 'item_acquired', warning: 'ui_warning', error: 'ui_error', victor: 'radio_incoming' }
 
 const NotificationContext = createContext<NotificationApi | null>(null)
 const StateContext = createContext<{ toasts: Toast[]; queued: number; banner: Cinematic | null } | null>(null)
@@ -75,6 +77,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const [banner, setBanner] = useState<Cinematic | null>(null)
   const nextId = useRef(1)
   const bannerTimer = useRef<number | null>(null)
+  /** Last revision played per toast id, so refreshed duplicates still sound. */
+  const playedRevision = useRef(new Map<number, number>())
 
   const dismiss = useCallback((id: number) => {
     setToasts((current) => current.map((toast) => (toast.id === id ? { ...toast, leaving: true } : toast)))
@@ -114,12 +118,22 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     const promote = queue.slice(0, MAX_VISIBLE - active)
     setQueue((current) => current.slice(promote.length))
     setToasts((current) => [...current, ...promote])
-    for (const toast of promote) audioManager.sfx(SFX[toast.tone])
   }, [queue, toasts])
+
+  // Play a toast's sound each time it becomes visible or is refreshed in place.
+  useEffect(() => {
+    for (const toast of toasts) {
+      if (toast.leaving || playedRevision.current.get(toast.id) === toast.revision) continue
+      playedRevision.current.set(toast.id, toast.revision)
+      const sound = toast.sfx !== undefined ? toast.sfx : SFX[toast.tone]
+      if (sound) audioManager.sfx(sound)
+    }
+  }, [toasts])
 
   const clear = useCallback(() => {
     setQueue([])
     setToasts([])
+    playedRevision.current.clear()
   }, [])
 
   const cinematic = useCallback((input: CinematicInput) => {

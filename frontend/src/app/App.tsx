@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { audioManager, type TrackId } from '../audio/audioManager'
+import { audioManager, type SfxId, type TrackId } from '../audio/audioManager'
 import { useMusic } from '../audio/useAudio'
 import ContextBar from '../components/ContextBar'
 import DoctorVictorChat, { type ChatLine } from '../components/DoctorVictorChat'
@@ -36,6 +36,37 @@ const PUZZLE_REJECTED: Record<PuzzleInteraction['input_kind'], string> = {
   keyword_triplet: 'Protocol rejected',
 }
 const COMMS_QUERY = '(min-width: 1101px)'
+const INSPECT_SOUNDS: Record<string, SfxId> = {
+  r1_camera: 'data_chirp',
+  r1_drawer: 'metal_latch',
+  r1_shift_board: 'paper_rustle',
+  r2_manual: 'paper_pickup',
+  r2_cabinet: 'metal_latch',
+  r3_core_screen: 'core_display_scan',
+  r3_manufacturer_plate: 'metal_click',
+  r3_shutdown_port: 'metal_click',
+}
+const COLLECT_SOUNDS: Record<string, SfxId> = {
+  r1_drawer: 'locker_creak',
+  r2_cabinet: 'cabinet_creak',
+}
+const USE_SOUNDS: Record<string, SfxId> = {
+  r1_terminal: 'terminal_open',
+  r2_relay_panel: 'relay_switch_click',
+  r3_emergency_terminal: 'terminal_open',
+  r3_exit: 'door_lock_disengage',
+}
+const ENDING_SOUNDS: Record<EndingChoiceId, SfxId> = {
+  cooperate: 'ending_freedom_open',
+  shutdown: 'ending_power_down',
+  force_exit: 'ending_gates_close',
+}
+
+function pickupSoundFor(itemId: string): SfxId {
+  if (itemId === 'security_card') return 'item_card_pickup'
+  if (itemId === 'isolation_fuse') return 'item_metal_pickup'
+  return 'item_acquired'
+}
 
 function truncate(text: string, length = 150) {
   return text.length > length ? `${text.slice(0, length - 1).trimEnd()}…` : text
@@ -77,6 +108,7 @@ export default function App() {
       clearLocalState()
       setManifest(assets)
       audioManager.setSources(assets?.assets)
+      audioManager.sfx('ui_confirm_strong')
       shownRoom.current = null
       applyView(started)
     } catch (caught) {
@@ -169,9 +201,10 @@ export default function App() {
     setView({ state: next.state, scene: next.scene })
     const lines = next.character_lines ?? []
     addChatLines(lines.map((line) => ({ speaker: 'doctor_victor', text: line.text })))
+    if (lines.length) audioManager.sfx('radio_incoming')
     if (lines.length && !commsOpenRef.current) {
       setUnread((count) => count + lines.length)
-      notify({ tone: 'victor', title: 'Incoming transmission', message: truncate(lines[lines.length - 1].text), key: 'victor-transmission' })
+      notify({ tone: 'victor', title: 'Incoming transmission', message: truncate(lines[lines.length - 1].text), key: 'victor-transmission', sfx: null })
     }
   }
 
@@ -180,19 +213,28 @@ export default function App() {
   }
 
   /** Turn an API failure into the matching notification. */
-  function notifyFailure(caught: unknown) {
+  function notifyFailure(caught: unknown, soundOverride?: SfxId | null) {
     const message = messageFrom(caught)
     const code = caught instanceof GameApiError ? caught.code : 'UNKNOWN'
+    const sound = soundOverride === undefined
+      ? code === 'NETWORK_ERROR' || code === 'SERVICE_UNAVAILABLE' || code === 'BAD_RESPONSE' || code === 'GAME_NOT_FOUND'
+        ? 'ui_error_connection'
+        : code === 'PRECONDITION_FAILED' || code === 'ROOM_LOCKED'
+          ? 'ui_access_denied'
+          : code === 'INVALID_ANSWER_FORMAT' || code === 'FUSE_REQUIRED'
+            ? 'ui_warning'
+            : 'ui_error'
+      : soundOverride
     if (code === 'NETWORK_ERROR' || code === 'SERVICE_UNAVAILABLE' || code === 'BAD_RESPONSE') {
-      notify({ tone: 'error', title: 'Connection lost', message, key: 'connection', sticky: true })
+      notify({ tone: 'error', title: 'Connection lost', message, key: 'connection', sticky: true, sfx: sound })
     } else if (code === 'PRECONDITION_FAILED' || code === 'ROOM_LOCKED') {
-      notify({ tone: 'warning', title: 'Access denied', message })
-    } else if (code === 'INVALID_ANSWER_FORMAT') {
-      notify({ tone: 'warning', title: 'Invalid input', message })
+      notify({ tone: 'warning', title: 'Access denied', message, sfx: sound })
+    } else if (code === 'INVALID_ANSWER_FORMAT' || code === 'FUSE_REQUIRED') {
+      notify({ tone: 'warning', title: code === 'FUSE_REQUIRED' ? 'Missing component' : 'Invalid input', message, sfx: sound })
     } else if (code === 'GAME_NOT_FOUND') {
-      notify({ tone: 'error', title: 'Session expired', message, sticky: true })
+      notify({ tone: 'error', title: 'Session expired', message, sticky: true, sfx: sound })
     } else {
-      notify({ tone: 'error', title: 'Action failed', message })
+      notify({ tone: 'error', title: 'Action failed', message, sfx: sound })
     }
   }
 
@@ -207,7 +249,7 @@ export default function App() {
     }
   }
 
-  async function runAction(task: (game: string) => Promise<void>, showError: (message: string) => void = setError, toastErrors = true) {
+  async function runAction(task: (game: string) => Promise<void>, showError: (message: string) => void = setError, toastErrors = true, errorSfx?: SfxId | null) {
     if (!gameId || actionInFlight.current) return
     actionInFlight.current = true
     setBusy(true)
@@ -216,7 +258,7 @@ export default function App() {
       await task(gameId)
     } catch (caught) {
       showError(messageFrom(caught))
-      if (toastErrors) notifyFailure(caught)
+      if (toastErrors) notifyFailure(caught, errorSfx)
       await syncIfCompleted(caught, gameId)
     } finally {
       actionInFlight.current = false
@@ -230,14 +272,28 @@ export default function App() {
     setError(null)
     setFeedback(hotspot.alt_text)
     if (hotspot.actions.length === 1) performAction(hotspot, hotspot.actions[0])
+    else audioManager.sfx('ui_hover_tick')
   }
 
   // Locked objects are sent too: the server answers with the reason.
   function performAction(hotspot: HotspotView, action: HotspotAction) {
     if (action === 'move') {
-      if (hotspot.target_room_id) moveTo(hotspot.target_room_id)
+      if (hotspot.target_room_id) moveTo(hotspot.target_room_id, 'door', hotspot.enabled)
       else setFeedback(view?.scene.status.text ?? null)
       return
+    }
+    const lockedSfx: SfxId = hotspot.id.includes('door') || hotspot.id === 'r3_exit' ? 'door_locked_rattle' : 'ui_access_denied'
+    if (hotspot.enabled) {
+      if (action === 'inspect') {
+        if (hotspot.id === 'r2_diagnostic') audioManager.sfx(view?.state.puzzles.r2 ? 'terminal_scan_active' : 'terminal_scan_idle')
+        else audioManager.sfx(INSPECT_SOUNDS[hotspot.id] ?? 'ui_hover_tick')
+      } else if (action === 'collect') {
+        audioManager.sfx(COLLECT_SOUNDS[hotspot.id] ?? 'item_acquired')
+      } else {
+        audioManager.sfx(USE_SOUNDS[hotspot.id] ?? 'ui_click')
+      }
+    } else {
+      audioManager.sfx(lockedSfx)
     }
     const before = new Set(view?.state.inventory.map((item) => item.id) ?? [])
     void runAction(async (game) => {
@@ -248,32 +304,43 @@ export default function App() {
       const gained = result.state.inventory.filter((item) => !before.has(item.id))
       if (gained.length) {
         const names = gained.map((item) => item.label)
+        window.setTimeout(() => audioManager.sfx(pickupSoundFor(gained[0].id)), 220)
         notify({
           tone: 'success',
           title: gained.length === 1 ? 'Item acquired' : `${gained.length} items acquired`,
           message: `${names.join(' and ')} added to inventory.`,
           iconSrc: iconFor(gained[0].asset_id),
+          sfx: null,
         })
       }
-      if (journalTitles.length) notify({ tone: 'info', title: 'Journal updated', message: journalTitles.join(', '), key: `journal-${journalTitles.join('|')}` })
+      if (journalTitles.length) {
+        if (hotspot.id === 'r3_shutdown_port') window.setTimeout(() => audioManager.sfx('paper_rustle'), 220)
+        notify({ tone: 'info', title: 'Journal updated', message: journalTitles.join(', '), key: `journal-${journalTitles.join('|')}` })
+      }
       if (!gained.length && !journalTitles.length && !result.interaction) {
         notify({ tone: 'info', title: hotspot.label, message: truncate(result.feedback, 120), iconSrc: iconFor(hotspot.asset_id) })
       }
       if (result.interaction) {
         setModalNotice(null)
         setInteraction(result.interaction)
+        if (result.interaction.kind === 'ending_choice') window.setTimeout(() => audioManager.sfx('ui_warning'), 280)
       }
-    })
+    }, setError, true, hotspot.enabled ? undefined : null)
   }
 
-  function moveTo(target: RoomId) {
+  function moveTo(target: RoomId, source: 'door' | 'map' = 'map', enabled?: boolean) {
+    const targetRoom = view?.scene.map.find((room) => room.room_id === target)
+    const open = enabled ?? targetRoom?.enabled ?? true
+    const blockedSound: SfxId = source === 'map' ? 'ui_access_denied' : 'door_locked_rattle'
+    if (!open) audioManager.sfx(blockedSound)
     void runAction(async (game) => {
       const result = await gameApi.move(game, target)
       // Messages about the previous room are obsolete once the player leaves it.
       clearToasts()
       applyView(result)
       setFeedback(`${result.scene.name}. ${result.scene.status.text}`)
-    })
+      audioManager.sfx(source === 'map' ? 'ui_room_transition' : 'door_heavy_open')
+    }, setError, true, open ? blockedSound : null)
   }
 
   async function submitPuzzle(answer: string): Promise<boolean> {
@@ -289,9 +356,19 @@ export default function App() {
       applyView(result)
       if (result.correct) {
         closeModal()
-        notify({ tone: 'success', title: 'Access granted', message: result.feedback })
+        if (puzzleId === 'r1') {
+          audioManager.sfx('terminal_confirm')
+          window.setTimeout(() => audioManager.sfx('door_lock_disengage'), 300)
+        } else if (puzzleId === 'r2') {
+          audioManager.sfx('power_restore')
+        } else {
+          audioManager.sfx('puzzle_success')
+          window.setTimeout(() => audioManager.sfx('door_lock_disengage'), 300)
+        }
+        notify({ tone: 'success', title: 'Access granted', message: result.feedback, sfx: null })
       } else {
-        notify({ tone: 'error', title: rejectedTitle, message: result.feedback, key: `puzzle-${puzzleId}-rejected` })
+        audioManager.sfx(puzzleId === 'r2' ? 'relay_reject' : 'terminal_denied')
+        notify({ tone: 'error', title: rejectedTitle, message: result.feedback, key: `puzzle-${puzzleId}-rejected`, sfx: null })
       }
     }, setModalNotice)
     return incorrect
@@ -305,6 +382,7 @@ export default function App() {
       applyView({ ...result, state: { ...result.state, ending: result.ending } })
       closeModal()
       clearToasts()
+      audioManager.sfx(ENDING_SOUNDS[choice])
     }, setModalNotice)
   }
 
@@ -315,7 +393,8 @@ export default function App() {
       const result = await gameApi.hint(game, room)
       setFeedback(`Hint ${result.hint_level} of 3 is available.`)
       setView((current) => current && { ...current, state: result.state })
-      notify({ tone: 'info', title: `Hint ${result.hint_level} of 3`, message: result.hint_text, key: `hint-${room}-${result.hint_level}` })
+      audioManager.sfx('hint_chime')
+      notify({ tone: 'info', title: `Hint ${result.hint_level} of 3`, message: result.hint_text, key: `hint-${room}-${result.hint_level}`, sfx: null })
     })
   }
 
@@ -323,6 +402,7 @@ export default function App() {
     if (!gameId || chatBusy) return false
     setChatBusy(true)
     setError(null)
+    audioManager.sfx('radio_transmit_out')
     try {
       const result = await gameApi.chat(gameId, message)
       setChatMode(result.ai_mode)
@@ -330,6 +410,7 @@ export default function App() {
         { speaker: 'player', text: message },
         { speaker: 'doctor_victor', text: result.reply },
       ])
+      audioManager.sfx('radio_incoming')
       return true
     } catch (caught) {
       setError(messageFrom(caught))
@@ -343,6 +424,7 @@ export default function App() {
 
   function resetGame() {
     if (chatBusy) return
+    audioManager.sfx('ui_reset_reboot')
     void runAction(async (game) => {
       try {
         const result = await gameApi.reset(game)
@@ -350,13 +432,24 @@ export default function App() {
         shownRoom.current = null
         applyView(result)
         setFeedback('The game was reset.')
-        notify({ tone: 'info', title: 'Session reset', message: 'All progress was cleared.' })
+        notify({ tone: 'info', title: 'Session reset', message: 'All progress was cleared.', sfx: null })
       } catch (caught) {
         // Sessions live in server memory, so a server restart drops this one.
         if (!(caught instanceof GameApiError) || caught.code !== 'GAME_NOT_FOUND') throw caught
         await startGame()
       }
     })
+  }
+
+  function toggleComms() {
+    const nextOpen = !commsOpen
+    setCommsOpen(nextOpen)
+    audioManager.sfx(nextOpen ? 'radio_channel_open' : 'radio_channel_close')
+  }
+
+  function closeComms() {
+    setCommsOpen(false)
+    audioManager.sfx('radio_channel_close')
   }
 
   if (!entered || loading || !view) {
@@ -386,9 +479,9 @@ export default function App() {
         busy={busy}
         commsOpen={commsOpen}
         unread={unread}
-        onMove={moveTo}
-        onToggleComms={() => setCommsOpen((open) => !open)}
-        onOpenSettings={() => setSettingsOpen(true)}
+        onMove={(room) => moveTo(room, 'map')}
+        onToggleComms={toggleComms}
+        onOpenSettings={() => { audioManager.sfx('ui_click'); setSettingsOpen(true) }}
       />
 
       <main className="stage" aria-label="Play area">
@@ -414,7 +507,7 @@ export default function App() {
         inventory={state.inventory}
         journalCount={state.journal_entries.length}
         manifest={manifest}
-        onOpenJournal={() => setJournalOpen(true)}
+        onOpenJournal={() => { audioManager.sfx('journal_open'); setJournalOpen(true) }}
       />
 
       <aside className="comms" id="comms-panel" aria-label="Doctor Victor communications" hidden={!commsOpen}>
@@ -428,7 +521,7 @@ export default function App() {
           hintBusy={busy}
           onHint={requestHint}
           onSend={sendChat}
-          onClose={() => setCommsOpen(false)}
+          onClose={closeComms}
         />
       </aside>
 

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { audioManager } from '../audio/audioManager'
 import Icon from '../ui/Icon'
 import type { JournalView } from '../types/game'
 import { useDialog } from './useDialog'
@@ -10,7 +11,11 @@ interface Props {
 
 /** Readable document view for long clues; only the text pane scrolls. */
 export default function JournalModal({ entries, onClose }: Props) {
-  const dialogRef = useDialog(onClose, false)
+  const close = () => {
+    audioManager.sfx('journal_close')
+    onClose()
+  }
+  const dialogRef = useDialog(close, false)
   const [activeId, setActiveId] = useState(entries[entries.length - 1]?.id ?? null)
   const active = entries.find((entry) => entry.id === activeId) ?? null
 
@@ -22,7 +27,7 @@ export default function JournalModal({ entries, onClose }: Props) {
             <span className="eyebrow">Field journal</span>
             <h2 id="journal-title">Recovered documents</h2>
           </div>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="Close journal"><Icon name="close" /></button>
+          <button type="button" className="icon-button" onClick={close} aria-label="Close journal"><Icon name="close" /></button>
         </div>
         {entries.length === 0 ? (
           <p className="muted">Documents you discover are stored here.</p>
@@ -36,7 +41,7 @@ export default function JournalModal({ entries, onClose }: Props) {
                     className={entry.id === activeId ? 'is-active' : ''}
                     aria-current={entry.id === activeId ? 'true' : undefined}
                     data-initial-focus={entry.id === activeId ? true : undefined}
-                    onClick={() => setActiveId(entry.id)}
+                    onClick={() => { if (entry.id !== activeId) audioManager.sfx('page_turn'); setActiveId(entry.id) }}
                   >
                     <span className="document-number">{String(index + 1).padStart(2, '0')}</span>
                     {entry.title}

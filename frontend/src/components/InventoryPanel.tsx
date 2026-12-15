@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { audioManager } from '../audio/audioManager'
 import Icon from '../ui/Icon'
 import type { AssetManifest, InventoryView } from '../types/game'
 
@@ -37,7 +38,7 @@ export default function InventoryPanel({ inventory, journalCount, manifest, onOp
                 className={`slot ${isSelected ? 'is-selected' : ''}`}
                 aria-pressed={isSelected}
                 aria-label={`${item.label}. ${item.description}`}
-                onClick={() => setSelectedId(isSelected ? null : item.id)}
+                onClick={() => { audioManager.sfx(isSelected ? 'ui_back' : 'ui_select'); setSelectedId(isSelected ? null : item.id) }}
               >
                 {icon ? <img className="slot-icon" src={icon} alt="" /> : <Icon name="pin" size={22} />}
                 <span className="slot-tooltip" aria-hidden="true">{item.label}</span>
