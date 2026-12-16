@@ -1,6 +1,7 @@
 """Doctor Victor dialogue boundary. No engine or store mutation is available here."""
 
 import json
+import logging
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -10,9 +11,12 @@ from backend.app.game.state import GameState
 
 from .context import AuthorizedCharacterContext, authorized_context
 from .memory import ConversationMemory
-from .policy import OutputPolicy, check_dialogue, output_policy
+from .policy import OutputPolicy, PolicyViolation, check_dialogue, output_policy
 from .providers import DialogueProvider
 from .topic import TopicGuard
+
+
+logger = logging.getLogger("uvicorn.error.doctor_victor.service")
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -44,9 +48,23 @@ def render_prompt(context: AuthorizedCharacterContext, history: tuple[tuple[str,
     values = {
         "character_identity": configs["identity"],
         "personality_configuration": {key: configs[key] for key in ("personality", "background", "dialogue_style", "narrative_constraints")},
-        "current_room_context": {"room_id": context.room_id, "objective_key": context.current_objective_key},
-        "authorized_knowledge": {"observed_fact_ids": context.observed_fact_ids, "allowed_game_facts": context.allowed_game_facts},
-        "player_actions_inventory": {"approved_observations": context.allowed_game_facts},
+        "current_room_context": {
+            "room_id": context.room_id,
+            "room_name": context.current_room_name,
+            "objective_key": context.current_objective_key,
+            "objective": context.current_objective,
+        },
+        "authorized_knowledge": {
+            "observed_fact_ids": context.observed_fact_ids,
+            "allowed_game_facts": (context.current_objective, *context.allowed_game_facts),
+        },
+        "player_actions_inventory": {
+            "collected_items": context.collected_item_labels,
+            "inspected_objects": context.inspected_object_labels,
+            "visited_rooms": context.visited_room_names,
+            "completed_rooms": context.completed_room_names,
+            "approved_observations": context.allowed_game_facts,
+        },
         "conversation_history": [{"player": player, "doctor_victor": reply} for player, reply in history],
         "narrative_events": {"recent_event_ids": context.recent_event_ids},
         "hint_restrictions": {
@@ -100,10 +118,13 @@ class DoctorVictorService:
         if self.topic_guard is not None:
             try:
                 if not self.topic_guard.allows(player_message, context):
+                    logger.info("Doctor Victor input rejected by topic guard: room=%s", context.room_id)
                     return DialogueResult(narrative["off_topic_reply"], "filtered")
-            except Exception:
+            except Exception as exc:
+                logger.warning("Doctor Victor topic guard failed: %s", type(exc).__name__)
                 return DialogueResult(narrative["off_topic_reply"], "filtered")
         if HINT_REQUEST.search(player_message):
+            logger.info("Doctor Victor input redirected to approved hint response: room=%s", context.room_id)
             hint = context.approved_hint
             mode = "mock" if self.mode == "mock" else "fallback"  # fixed text never comes from a live model
             if hint is None:
@@ -113,9 +134,18 @@ class DoctorVictorService:
         try:
             prompt = render_prompt(context, self.memory.recent(state.game_id))
             raw = self.provider.generate(prompt, player_message, context)
-            return DialogueResult(validate_output(raw, output_policy(state, self.content)), self.mode)
-        except Exception:
+            line = validate_output(raw, output_policy(state, self.content))
+            logger.info("Doctor Victor dialogue accepted: mode=%s", self.mode)
+            return DialogueResult(line, self.mode)
+        except PolicyViolation as exc:
+            logger.warning("Doctor Victor output rejected by validator: %s", exc)
+            logger.warning("Doctor Victor fallback activated: reason=PolicyViolation")
+            return DialogueResult(narrative["fallback_dialogue"], "fallback")
+        except Exception as exc:
             # Provider errors, timeouts, malformed prompts, and invalid output use safe copy.
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            logger.warning("Doctor Victor fallback activated: reason=%s%s", type(exc).__name__,
+                           f" http_status={status}" if status is not None else "")
             return DialogueResult(narrative["fallback_dialogue"], "fallback")
 
     def epoch(self, game_id: str) -> int:

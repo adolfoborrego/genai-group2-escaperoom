@@ -113,6 +113,18 @@ def test_context_has_discovered_facts_only_and_no_private_answer():
     assert "Doctor Victor" in prompt
 
 
+def test_current_room_public_context_is_explicit_even_with_prior_room_history():
+    state = STATES["port"]
+    context = authorized_context(state, CONTENT)
+    prompt = render_prompt(context, (("Who are you, Victor?", "I am in the Awakening Chamber."),))
+    assert context.current_room_name == "The AI Core"
+    assert context.current_objective == "Activate the emergency protocol."
+    assert '"room_name": "The AI Core"' in prompt
+    assert '"objective": "Activate the emergency protocol."' in prompt
+    assert "isolation fuse" in prompt
+    assert CONTENT.room("room_03")["puzzle"]["answer"] not in prompt
+
+
 def test_committed_events_and_inventory_enter_context_after_interaction():
     state = initial_state("test")
     state = interact(state, CONTENT, "r1_drawer", "collect").state
@@ -121,6 +133,26 @@ def test_committed_events_and_inventory_enter_context_after_interaction():
     assert "item.security_card.collected" in context.observed_fact_ids
     assert "item.memo_orion.collected" in context.recent_event_ids
     assert "security card" in prompt.lower()
+    assert CONTENT.room("room_01")["puzzle"]["answer"] not in prompt
+
+
+def test_public_discoveries_and_progress_are_structured_without_hidden_objects():
+    state = initial_state("public-discoveries")
+    empty = authorized_context(state, CONTENT)
+    assert empty.collected_item_labels == ()
+    assert empty.inspected_object_labels == ()
+    assert empty.completed_room_names == ()
+    assert empty.visited_room_names == ("The Awakening Chamber",)
+
+    state = interact(state, CONTENT, "r1_drawer", "collect").state
+    state = interact(state, CONTENT, "r1_shift_board", "inspect").state
+    context = authorized_context(state, CONTENT)
+    prompt = render_prompt(context, ())
+    assert context.collected_item_labels == ("Security Card", "Security Handover Memo")
+    assert context.inspected_object_labels == ("Shift Log Board",)
+    assert context.completed_room_names == ()
+    assert '"collected_items": ["Security Card", "Security Handover Memo"]' in prompt
+    assert "Security Terminal" not in prompt
     assert CONTENT.room("room_01")["puzzle"]["answer"] not in prompt
 
 

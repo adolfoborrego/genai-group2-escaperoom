@@ -2,7 +2,7 @@
 
 AI Containment is a single-player, 2D point-and-click escape room for desktop browsers, built with React + TypeScript and Python + FastAPI. The player explores three rooms (**The Awakening Chamber**, **The Power Control Room**, and **The AI Core**), solves one puzzle in each, and chooses one of three endings. Rooms whose entry gate is open can be revisited from the map.
 
-Doctor Victor is the conversational character. By default a deterministic mock provider answers for him, so playing needs no API key and no external service. The backend game engine alone decides inventory, puzzle results, room access, hints, and endings; chat cannot change them.
+Doctor Victor is the conversational character. Without a local Groq key, a deterministic mock provider answers for him. The backend game engine alone decides inventory, puzzle results, room access, hints, and endings; chat cannot change them.
 
 ## Run locally
 
@@ -67,21 +67,19 @@ Record prompt changes with the prompt version, provider, model, dataset version,
 
 ## Doctor Victor provider
 
-The default `DOCTOR_VICTOR_PROVIDER=mock` runs locally without network access.
+The backend automatically loads `backend/.env` at startup. `GROQ_API_KEY` selects Groq by default; without a key, the provider is `mock`. Set `DOCTOR_VICTOR_PROVIDER=mock` explicitly to run offline even when a key is present. Shell environment variables take precedence over `backend/.env`.
 
 ### Groq for a free-tier presentation
 
-Create a Groq API key in the [Groq Console](https://console.groq.com/keys) and keep the account on the **Free** tier. In a **private backend PowerShell terminal**, set these variables before starting Uvicorn:
+Put `GROQ_API_KEY=<your-key>` in the ignored `backend/.env`, then start Uvicorn normally from the repository root:
 
 ```powershell
-$env:DOCTOR_VICTOR_PROVIDER = 'groq'
-$env:GROQ_API_KEY = '<your-Groq-API-key>'
-.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+backend\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Run the frontend as described in [Run locally](#run-locally). Ask Doctor Victor an ordinary question in a room; a successful Groq response has `ai_mode: "live"` in the `POST /api/game/{game_id}/chat` response. The `groq` profile uses `openai/gpt-oss-20b` and Groq's chat-completions endpoint by default. To choose another model available to your account, set `$env:DOCTOR_VICTOR_MODEL = '<Groq-model-id>'` before launching the backend. The Groq defaults are a 15-second timeout and 384 output tokens; both can be overridden with the variables below. Groq sets account-specific [rate limits](https://console.groq.com/docs/rate-limits). If a request is limited, times out, or returns invalid dialogue, the UI shows the neutral fallback and the deterministic game remains playable. A hint requested through the dedicated hint control uses approved game content, even in live mode.
 
-Do not put the API key in `frontend/`, Git, screenshots, or presentation slides. The key must be set in the backend process; changing it requires restarting Uvicorn. The service has not been evaluated against a real Groq account in this repository.
+Do not put the API key in `frontend/`, Git, screenshots, or presentation slides. Changing `backend/.env` requires restarting Uvicorn. Startup and chat logs show the selected provider, request status, filter decisions, and fallback reason without logging credentials or chat text.
 
 ### Other OpenAI-compatible services
 
@@ -100,7 +98,7 @@ The backend sends the rendered system prompt, which includes recent chat history
 
 ### Keep Doctor Victor on the game topic
 
-The default `DOCTOR_VICTOR_TOPIC_CLASSIFIER=rules` uses a local, conservative English/Spanish topic gate before any Groq request. Unrelated requests get a fixed game-only reply without spending Groq tokens. The active `v3` prompt additionally instructs the model to stay within the authorized room context, and backend output validation still rejects spoilers and false state claims. The gate can reject a relevant but unusual wording or miss an indirect unrelated question; it is not a semantic guarantee.
+The default `DOCTOR_VICTOR_TOPIC_CLASSIFIER=rules` uses a local English/Spanish topic gate before any Groq request. It normalizes accents and recognizes word families for game objects, objectives, discoveries, inventory, progress, story, decisions and consequences; explicit unrelated requests get a fixed game-only reply without spending Groq tokens. The active `v3` prompt receives the current room's public name and objective, collected and inspected object labels, visited and completed rooms, and discovered facts. Backend output validation still rejects spoilers and false state claims. The gate can reject an unusual wording or miss an indirect unrelated question; it is not a semantic guarantee.
 
 An **optional local Hugging Face classifier** adds a second zero-shot check without a Hugging Face API key or per-request fee. It needs a first-time model download and enough local memory, so install and warm it up before a presentation. From the repository root:
 

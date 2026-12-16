@@ -10,6 +10,18 @@ from backend.app.ai.settings import AISettings, GROQ_CHAT_COMPLETIONS_URL, GROQ_
 from backend.app.main import create_app
 
 
+def test_key_selects_groq_when_provider_not_set(monkeypatch):
+    monkeypatch.delenv("DOCTOR_VICTOR_PROVIDER")
+    monkeypatch.setenv("GROQ_API_KEY", "test-only-key")
+    assert AISettings.from_env().provider == "groq"
+
+
+def test_explicit_mock_overrides_local_key(monkeypatch):
+    monkeypatch.setenv("DOCTOR_VICTOR_PROVIDER", "mock")
+    monkeypatch.setenv("GROQ_API_KEY", "test-only-key")
+    assert AISettings.from_env().provider == "mock"
+
+
 def test_groq_preset_uses_backend_key_and_bounded_defaults(monkeypatch):
     monkeypatch.setenv("DOCTOR_VICTOR_PROVIDER", "groq")
     monkeypatch.setenv("GROQ_API_KEY", "test-only-key")

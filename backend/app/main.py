@@ -1,5 +1,10 @@
 """FastAPI entry point for the game backend."""
 
+import logging
+from pathlib import Path
+
+from dotenv import load_dotenv
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -13,11 +18,18 @@ from backend.app.game.engine import GameError
 from backend.app.storage.memory import InMemorySessionStore
 
 
+logger = logging.getLogger("uvicorn.error.doctor_victor.startup")
+BACKEND_ENV = Path(__file__).resolve().parents[1] / ".env"
+
+
 def create_app() -> FastAPI:
+    load_dotenv(BACKEND_ENV, override=False)
     load_content()  # invalid content stops the application here
     app = FastAPI(title="AI Containment", version="0.2.0")
     app.state.sessions = InMemorySessionStore()
     settings = AISettings.from_env()
+    logger.info("Doctor Victor provider selected: %s; model: %s; topic classifier: %s",
+                settings.provider, settings.model or "none", settings.topic_classifier)
     classifier_mode = settings.topic_classifier
     topic_guard = (HuggingFaceTopicGuard() if classifier_mode == "huggingface" else RulesTopicGuard())
     app.state.doctor_victor = DoctorVictorService(settings.make_provider(), "mock" if settings.provider == "mock" else "live",

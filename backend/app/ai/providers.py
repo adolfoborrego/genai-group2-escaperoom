@@ -1,14 +1,19 @@
 """Provider adapters; neither accepts nor returns game-state mutations."""
 
 import json
+import logging
 from dataclasses import dataclass
 from typing import Protocol
+from urllib.parse import urlsplit
 
 import httpx
 
 from backend.app.content.loader import GameContent, load_content
 
 from .context import AuthorizedCharacterContext
+
+
+logger = logging.getLogger("uvicorn.error.doctor_victor.provider")
 
 
 class DialogueProvider(Protocol):
@@ -50,15 +55,18 @@ class OpenAICompatibleProvider:
         }
         if self.reasoning_effort is not None:
             body["reasoning_effort"] = self.reasoning_effort
+        logger.info("LLM request sent: model=%s host=%s", self.model, urlsplit(self.endpoint).hostname)
         with httpx.Client(timeout=self.timeout_seconds) as client:
             response = client.post(
                 self.endpoint,
                 headers={"Authorization": f"Bearer {self.api_key}"},
                 json=body,
             )
+            logger.info("LLM HTTP response received: status=%d model=%s", response.status_code, self.model)
             response.raise_for_status()
             payload = response.json()
         answer = payload["choices"][0]["message"]["content"]
         if not isinstance(answer, str):
             raise ValueError("Provider returned non-text content")
+        logger.info("LLM dialogue received: characters=%d model=%s", len(answer), self.model)
         return answer

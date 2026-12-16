@@ -1,5 +1,7 @@
 """REST routes. The game engine owns all progress changes."""
 
+import logging
+
 from typing import Any
 
 from fastapi import APIRouter, Depends, Request
@@ -31,6 +33,7 @@ from backend.app.storage.memory import InMemorySessionStore
 
 
 router = APIRouter(prefix="/api/game", tags=["game"])
+logger = logging.getLogger("uvicorn.error.doctor_victor.api")
 
 
 def sessions(request: Request) -> InMemorySessionStore:
@@ -123,6 +126,7 @@ def ending(game_id: str, body: EndingRequest, store: InMemorySessionStore = Depe
 @router.post("/{game_id}/chat", response_model=ChatResponse)
 def chat(game_id: str, body: ChatRequest, store: InMemorySessionStore = Depends(sessions),
          character: DoctorVictorService = Depends(character_service)) -> ChatResponse:
+    logger.info("Doctor Victor chat received: game_id=%s message_length=%d", game_id, len(body.message))
     epoch = character.epoch(game_id)  # before the state, so a reset in between makes the reply stale
     state = store.get(game_id)
     engine.ensure_playing(state)

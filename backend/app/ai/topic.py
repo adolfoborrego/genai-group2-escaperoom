@@ -23,7 +23,7 @@ GAME_TERMS = (
     "electricidad", "core", "nucleo", "facility", "instalacion", "containment",
     "contencion", "door", "puerta", "exit", "salida", "terminal", "console",
     "consola", "camera", "board", "tablon", "drawer", "cajon", "desk", "mesa",
-    "inventory", "inventario", "card", "tarjeta", "memo", "manual", "relay", "rele",
+    "inventory", "inventario", "card", "tarjeta", "memo", "manual", "relay", "relays", "rele", "reles",
     "fuse", "fusible", "protocol", "protocolo", "puzzle", "acertijo", "enigma",
     "clue", "pista", "hint", "code", "codigo", "pin", "password", "contrasena",
     "answer", "respuesta", "solution", "solucion", "security", "seguridad", "journal", "diario",
@@ -34,6 +34,21 @@ GAME_QUESTIONS = (
     "what can i see", "what do i see", "where am i", "what now", "what next",
     "what should i do", "what can i do", "que veo", "donde estoy", "que hago",
     "que puedo hacer", "y ahora", "que sigue", "por donde empiezo",
+)
+# Questions about the player's knowledge, progress and story are game intents even
+# when they contain no room-specific noun. Match word families, not whole questions.
+GAME_INTENT = re.compile(
+    r"\b(?:objects?|objetos?|objectives?|objetivos?|discover\w*|descubr\w*|"
+    r"inventor(?:y|ies)|inventarios?|progress|progreso|avance|"
+    r"stor(?:y|ies)|lore|backstory|historias?|trasfondo|"
+    r"characters?|personajes?|decisions?|decisiones?|choices?|elecciones?|"
+    r"consequences?|consecuencias?)\b"
+)
+GAME_REFERENT = re.compile(r"\b(?:this|that|these|those|it|its|esto|eso|esta|este|esos|esas|su|sus)\b")
+GAME_FUNCTION = re.compile(r"\b(?:function\w*|purpose|work|works|funcion\w*|sirve\w*|mecanic\w*)\b")
+AI_ACTION = re.compile(
+    r"\b(?:shut\s+down|turn\s+off|switch\s+off|disconnect\w*|disable\w*|"
+    r"deactivat\w*|apag\w*|desactiv\w*|desconect\w*)\b"
 )
 GREETINGS = ("hi", "hello", "hey", "hola", "buenas", "saludos")
 OFF_TOPIC = (
@@ -65,7 +80,10 @@ class RulesTopicGuard:
         plain = _plain(message.strip())
         if not plain or _has(plain, OFF_TOPIC):
             return False
-        if _has(plain, GAME_TERMS) or any(question in plain for question in GAME_QUESTIONS):
+        if (_has(plain, GAME_TERMS) or GAME_INTENT.search(plain)
+                or (GAME_REFERENT.search(plain) and GAME_FUNCTION.search(plain))
+                or (_has(plain, ("ai", "ia")) and AI_ACTION.search(plain))
+                or any(question in plain for question in GAME_QUESTIONS)):
             return True
         known_terms = {
             term for fact in context.allowed_game_facts
@@ -95,8 +113,13 @@ class HuggingFaceTopicGuard:
     def allows(self, message: str, context: AuthorizedCharacterContext) -> bool:
         if not self.base.allows(message, context):
             return False
-        known_context = "; ".join(context.allowed_game_facts[:3])[:300]
-        room_label = f"{self.GAME_LABEL} in {context.room_id}; known game facts: {known_context}"
+        room_object_prefix = f"r{int(context.room_id[-2:])}_"
+        current_facts = [
+            fact for fact_id, fact in zip(context.observed_fact_ids, context.allowed_game_facts)
+            if fact_id == f"{context.room_id}.entered" or room_object_prefix in fact_id
+        ]
+        known_context = "; ".join((context.current_objective, *current_facts[:2]))[:300]
+        room_label = f"{self.GAME_LABEL} in {context.current_room_name} ({context.room_id}); known game facts: {known_context}"
         result = self.classifier(message, [room_label, self.OTHER_LABEL],
                                  hypothesis_template="This message is {}.")
         scores = dict(zip(result["labels"], result["scores"]))

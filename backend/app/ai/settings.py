@@ -22,7 +22,8 @@ class AISettings:
 
     @classmethod
     def from_env(cls) -> "AISettings":
-        provider = os.getenv("DOCTOR_VICTOR_PROVIDER", "mock").strip().lower()
+        # A local Groq key enables live chat unless the operator explicitly selects mock.
+        provider = os.getenv("DOCTOR_VICTOR_PROVIDER", "groq" if os.getenv("GROQ_API_KEY") else "mock").strip().lower()
         if provider not in {"mock", "openai_compatible", "groq"}:
             raise ValueError("DOCTOR_VICTOR_PROVIDER must be mock, groq, or openai_compatible")
         timeout = float(os.getenv("DOCTOR_VICTOR_TIMEOUT_SECONDS", "15" if provider == "groq" else "5"))
